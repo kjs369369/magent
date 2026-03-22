@@ -1,0 +1,1059 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>회사소개 - Magent</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@200;300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+  }
+
+  html {
+    scroll-behavior: smooth;
+  }
+
+  html, body {
+    width: 100%;
+    min-height: 100vh;
+    background: #000;
+    font-family: 'Noto Sans KR', 'Helvetica Neue', Helvetica, Arial, sans-serif;
+    color: #fff;
+  }
+
+  /* ========================================
+     NAVIGATION BAR (always visible)
+     ======================================== */
+
+  .site-nav {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    z-index: 50;
+    padding: 0 clamp(24px, 5vw, 80px);
+    height: 64px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: rgba(0, 0, 0, 0.8);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+  }
+
+  .nav-logo {
+    font-size: 1.1rem;
+    font-weight: 300;
+    letter-spacing: 0.12em;
+    color: rgba(255, 255, 255, 0.85);
+    text-decoration: none;
+    text-transform: uppercase;
+  }
+
+  .nav-logo .accent {
+    color: #D4A853;
+  }
+
+  .nav-links {
+    display: flex;
+    align-items: center;
+    gap: 32px;
+    list-style: none;
+  }
+
+  .nav-links a {
+    font-size: 0.8rem;
+    font-weight: 400;
+    letter-spacing: 0.08em;
+    color: rgba(255, 255, 255, 0.6);
+    text-decoration: none;
+    transition: color 0.3s ease;
+  }
+
+  .nav-links a:hover {
+    color: #D4A853;
+  }
+
+  .nav-cta {
+    padding: 8px 20px;
+    border: 1px solid #D4A853;
+    border-radius: 100px;
+    color: #D4A853 !important;
+    font-weight: 500 !important;
+    transition: background 0.3s ease, color 0.3s ease !important;
+  }
+
+  .nav-cta:hover {
+    background: #D4A853;
+    color: #000 !important;
+  }
+
+  /* User avatar area */
+  .nav-user {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    cursor: pointer;
+    padding: 4px;
+    border-radius: 100px;
+    transition: background 0.3s ease;
+  }
+
+  .nav-user:hover {
+    background: rgba(255, 255, 255, 0.05);
+  }
+
+  .nav-user-avatar {
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, rgba(212, 168, 83, 0.25), rgba(212, 168, 83, 0.1));
+    border: 1.5px solid rgba(212, 168, 83, 0.4);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.7rem;
+    font-weight: 600;
+    color: #D4A853;
+    letter-spacing: 0.02em;
+    flex-shrink: 0;
+  }
+
+  .nav-user-name {
+    font-size: 0.8rem;
+    font-weight: 400;
+    color: rgba(255, 255, 255, 0.8);
+    letter-spacing: 0.02em;
+    white-space: nowrap;
+  }
+
+  .nav-user-arrow {
+    width: 14px;
+    height: 14px;
+    stroke: rgba(255, 255, 255, 0.4);
+    fill: none;
+    stroke-width: 2;
+    transition: transform 0.3s ease;
+  }
+
+  .nav-user.open .nav-user-arrow {
+    transform: rotate(180deg);
+  }
+
+  .nav-dropdown {
+    position: absolute;
+    top: calc(100% + 12px);
+    right: 0;
+    min-width: 200px;
+    background: rgba(10, 10, 10, 0.92);
+    backdrop-filter: blur(24px);
+    -webkit-backdrop-filter: blur(24px);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 16px;
+    padding: 8px;
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(-8px);
+    transition: opacity 0.25s ease, visibility 0.25s ease, transform 0.25s ease;
+    box-shadow: 0 12px 40px rgba(0, 0, 0, 0.6);
+  }
+
+  .nav-user.open .nav-dropdown {
+    opacity: 1;
+    visibility: visible;
+    transform: translateY(0);
+  }
+
+  .nav-dropdown-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 12px 16px;
+    font-size: 0.85rem;
+    font-weight: 400;
+    color: rgba(255, 255, 255, 0.7);
+    text-decoration: none;
+    border-radius: 10px;
+    transition: background 0.2s ease, color 0.2s ease;
+    cursor: pointer;
+  }
+
+  .nav-dropdown-item:hover {
+    background: rgba(255, 255, 255, 0.06);
+    color: #fff;
+  }
+
+  .nav-dropdown-item svg {
+    width: 16px;
+    height: 16px;
+    stroke: rgba(255, 255, 255, 0.4);
+    fill: none;
+    stroke-width: 1.5;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    flex-shrink: 0;
+  }
+
+  .nav-dropdown-item:hover svg {
+    stroke: #D4A853;
+  }
+
+  .nav-dropdown-divider {
+    height: 1px;
+    background: rgba(255, 255, 255, 0.06);
+    margin: 6px 8px;
+  }
+
+  .nav-dropdown-item.logout-item {
+    color: rgba(248, 113, 113, 0.7);
+  }
+
+  .nav-dropdown-item.logout-item:hover {
+    color: #f87171;
+    background: rgba(248, 113, 113, 0.08);
+  }
+
+  .nav-dropdown-item.logout-item svg {
+    stroke: rgba(248, 113, 113, 0.5);
+  }
+
+  .nav-dropdown-item.logout-item:hover svg {
+    stroke: #f87171;
+  }
+
+  .nav-hamburger {
+    display: none;
+    flex-direction: column;
+    gap: 5px;
+    cursor: pointer;
+    padding: 4px;
+  }
+
+  .nav-hamburger span {
+    width: 22px;
+    height: 1.5px;
+    background: rgba(255, 255, 255, 0.7);
+    transition: transform 0.3s ease, opacity 0.3s ease;
+  }
+
+  @media (max-width: 768px) {
+    .nav-links {
+      display: none;
+    }
+    .nav-hamburger {
+      display: flex;
+    }
+    .nav-links.mobile-open {
+      display: flex;
+      flex-direction: column;
+      position: absolute;
+      top: 64px;
+      left: 0;
+      width: 100%;
+      background: rgba(0, 0, 0, 0.95);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      padding: 24px;
+      gap: 20px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+    }
+    .nav-links.mobile-open a {
+      font-size: 1rem;
+    }
+  }
+
+  /* ========================================
+     SHARED SECTION STYLES
+     ======================================== */
+
+  .section {
+    position: relative;
+    padding: clamp(80px, 12vh, 140px) clamp(24px, 5vw, 80px);
+  }
+
+  .section-inner {
+    max-width: 1200px;
+    margin: 0 auto;
+  }
+
+  /* Scroll animation */
+  .reveal {
+    opacity: 0;
+    transform: translateY(40px);
+    transition: opacity 0.8s cubic-bezier(0.16, 1, 0.3, 1), transform 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .reveal.visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  .reveal-delay-1 { transition-delay: 0.1s; }
+  .reveal-delay-2 { transition-delay: 0.2s; }
+  .reveal-delay-3 { transition-delay: 0.3s; }
+
+  /* ========================================
+     HERO HEADER
+     ======================================== */
+
+  .about-hero {
+    padding-top: calc(64px + clamp(80px, 12vh, 140px));
+    padding-bottom: clamp(60px, 8vh, 100px);
+    text-align: center;
+    background: linear-gradient(180deg, #000 0%, #080808 100%);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+  }
+
+  .about-hero-label {
+    font-size: 0.7rem;
+    font-weight: 600;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: #D4A853;
+    margin-bottom: 24px;
+  }
+
+  .about-hero-title {
+    font-size: clamp(2rem, 4.5vw, 3.2rem);
+    font-weight: 200;
+    letter-spacing: 0.04em;
+    color: rgba(255, 255, 255, 0.9);
+    line-height: 1.3;
+    margin-bottom: 16px;
+  }
+
+  .about-hero-subtitle {
+    font-size: clamp(1rem, 1.5vw, 1.2rem);
+    font-weight: 300;
+    color: rgba(255, 255, 255, 0.45);
+    letter-spacing: 0.04em;
+  }
+
+  /* ========================================
+     COMPANY INTRO (2-column)
+     ======================================== */
+
+  .intro-grid {
+    display: grid;
+    grid-template-columns: 1.2fr 1fr;
+    gap: clamp(40px, 6vw, 80px);
+    align-items: start;
+  }
+
+  .intro-left {}
+
+  .intro-brand {
+    font-size: clamp(1.6rem, 3vw, 2.4rem);
+    font-weight: 300;
+    color: rgba(255, 255, 255, 0.9);
+    line-height: 1.4;
+    margin-bottom: 20px;
+  }
+
+  .intro-brand .accent {
+    color: #D4A853;
+  }
+
+  .intro-desc {
+    font-size: clamp(1rem, 1.3vw, 1.15rem);
+    font-weight: 300;
+    line-height: 1.8;
+    color: rgba(255, 255, 255, 0.5);
+  }
+
+  .intro-divider {
+    width: 40px;
+    height: 1px;
+    background: linear-gradient(90deg, #D4A853, transparent);
+    margin: 24px 0;
+  }
+
+  .info-card {
+    padding: clamp(28px, 3vw, 40px);
+    border: 1px solid rgba(255, 255, 255, 0.06);
+    border-radius: 20px;
+    background: rgba(255, 255, 255, 0.02);
+  }
+
+  .info-card-title {
+    font-size: 0.7rem;
+    font-weight: 600;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: #D4A853;
+    margin-bottom: 24px;
+  }
+
+  .info-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    padding: 14px 0;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+  }
+
+  .info-row:last-child {
+    border-bottom: none;
+  }
+
+  .info-label {
+    font-size: 0.85rem;
+    font-weight: 400;
+    color: rgba(255, 255, 255, 0.4);
+    flex-shrink: 0;
+    min-width: 80px;
+  }
+
+  .info-value {
+    font-size: 0.9rem;
+    font-weight: 400;
+    color: rgba(255, 255, 255, 0.8);
+    text-align: right;
+  }
+
+  @media (max-width: 768px) {
+    .intro-grid {
+      grid-template-columns: 1fr;
+      gap: 32px;
+    }
+  }
+
+  /* ========================================
+     CORE VALUES (3 cards)
+     ======================================== */
+
+  .values-header {
+    text-align: center;
+    margin-bottom: clamp(48px, 6vh, 80px);
+  }
+
+  .values-label {
+    font-size: 0.7rem;
+    font-weight: 600;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: #D4A853;
+    margin-bottom: 16px;
+  }
+
+  .values-title {
+    font-size: clamp(2rem, 4vw, 3rem);
+    font-weight: 200;
+    letter-spacing: 0.04em;
+    color: rgba(255, 255, 255, 0.9);
+  }
+
+  .values-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: clamp(20px, 3vw, 32px);
+  }
+
+  .value-card {
+    position: relative;
+    padding: clamp(32px, 3vw, 48px);
+    border: 1px solid rgba(255, 255, 255, 0.06);
+    border-radius: 20px;
+    background: rgba(255, 255, 255, 0.02);
+    transition: border-color 0.4s ease, transform 0.4s cubic-bezier(0.16, 1, 0.3, 1), background 0.4s ease;
+    overflow: hidden;
+  }
+
+  .value-card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, #D4A853, transparent);
+    opacity: 0;
+    transition: opacity 0.4s ease;
+  }
+
+  .value-card:hover {
+    border-color: rgba(212, 168, 83, 0.2);
+    transform: translateY(-4px);
+    background: rgba(255, 255, 255, 0.03);
+  }
+
+  .value-card:hover::before {
+    opacity: 1;
+  }
+
+  .value-icon {
+    width: 56px;
+    height: 56px;
+    border-radius: 14px;
+    background: rgba(212, 168, 83, 0.08);
+    border: 1px solid rgba(212, 168, 83, 0.15);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 24px;
+  }
+
+  .value-icon svg {
+    width: 26px;
+    height: 26px;
+    stroke: #D4A853;
+    fill: none;
+    stroke-width: 1.5;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .value-name {
+    font-size: clamp(1.2rem, 1.8vw, 1.5rem);
+    font-weight: 400;
+    letter-spacing: 0.02em;
+    color: rgba(255, 255, 255, 0.9);
+    margin-bottom: 12px;
+  }
+
+  .value-desc {
+    font-size: clamp(0.95rem, 1.2vw, 1.05rem);
+    font-weight: 300;
+    line-height: 1.8;
+    color: rgba(255, 255, 255, 0.5);
+  }
+
+  @media (max-width: 900px) {
+    .values-grid {
+      grid-template-columns: 1fr;
+      gap: 20px;
+    }
+  }
+
+  /* ========================================
+     TIMELINE
+     ======================================== */
+
+  .timeline-header {
+    text-align: center;
+    margin-bottom: clamp(48px, 6vh, 80px);
+  }
+
+  .timeline-label {
+    font-size: 0.7rem;
+    font-weight: 600;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: #D4A853;
+    margin-bottom: 16px;
+  }
+
+  .timeline-title {
+    font-size: clamp(2rem, 4vw, 3rem);
+    font-weight: 200;
+    letter-spacing: 0.04em;
+    color: rgba(255, 255, 255, 0.9);
+  }
+
+  .timeline {
+    position: relative;
+    max-width: 800px;
+    margin: 0 auto;
+  }
+
+  .timeline::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 1px;
+    height: 100%;
+    background: linear-gradient(180deg, rgba(212, 168, 83, 0.4), rgba(212, 168, 83, 0.05));
+  }
+
+  .timeline-item {
+    display: flex;
+    align-items: flex-start;
+    margin-bottom: 48px;
+    position: relative;
+  }
+
+  .timeline-item:last-child {
+    margin-bottom: 0;
+  }
+
+  .timeline-item:nth-child(odd) {
+    flex-direction: row;
+  }
+
+  .timeline-item:nth-child(even) {
+    flex-direction: row-reverse;
+  }
+
+  .timeline-content {
+    width: calc(50% - 32px);
+    padding: 24px 28px;
+    border: 1px solid rgba(255, 255, 255, 0.06);
+    border-radius: 16px;
+    background: rgba(255, 255, 255, 0.02);
+    transition: border-color 0.3s ease, background 0.3s ease;
+  }
+
+  .timeline-content:hover {
+    border-color: rgba(212, 168, 83, 0.15);
+    background: rgba(255, 255, 255, 0.03);
+  }
+
+  .timeline-item:nth-child(odd) .timeline-content {
+    margin-right: auto;
+    text-align: right;
+  }
+
+  .timeline-item:nth-child(even) .timeline-content {
+    margin-left: auto;
+    text-align: left;
+  }
+
+  .timeline-dot {
+    position: absolute;
+    left: 50%;
+    top: 28px;
+    transform: translateX(-50%);
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: #D4A853;
+    border: 2px solid #000;
+    box-shadow: 0 0 0 3px rgba(212, 168, 83, 0.2);
+    z-index: 1;
+  }
+
+  .timeline-date {
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: #D4A853;
+    letter-spacing: 0.06em;
+    margin-bottom: 8px;
+  }
+
+  .timeline-text {
+    font-size: 0.95rem;
+    font-weight: 300;
+    color: rgba(255, 255, 255, 0.7);
+    line-height: 1.6;
+  }
+
+  @media (max-width: 768px) {
+    .timeline::before {
+      left: 20px;
+    }
+
+    .timeline-item,
+    .timeline-item:nth-child(odd),
+    .timeline-item:nth-child(even) {
+      flex-direction: row;
+    }
+
+    .timeline-dot {
+      left: 20px;
+      top: 24px;
+    }
+
+    .timeline-content,
+    .timeline-item:nth-child(odd) .timeline-content,
+    .timeline-item:nth-child(even) .timeline-content {
+      width: calc(100% - 52px);
+      margin-left: 52px;
+      margin-right: 0;
+      text-align: left;
+    }
+  }
+
+  /* ========================================
+     CTA SECTION
+     ======================================== */
+
+  .cta-section {
+    background: #000;
+    text-align: center;
+    border-top: 1px solid rgba(255, 255, 255, 0.04);
+  }
+
+  .cta-inner {
+    max-width: 700px;
+    margin: 0 auto;
+  }
+
+  .cta-heading {
+    font-size: clamp(1.8rem, 4vw, 2.8rem);
+    font-weight: 200;
+    line-height: 1.4;
+    color: rgba(255, 255, 255, 0.9);
+    margin-bottom: 32px;
+  }
+
+  .cta-button {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding: 16px 40px;
+    font-size: 1rem;
+    font-weight: 500;
+    letter-spacing: 0.06em;
+    color: #000;
+    background: #D4A853;
+    border: none;
+    border-radius: 100px;
+    cursor: pointer;
+    text-decoration: none;
+    transition: background 0.3s ease, transform 0.3s ease, box-shadow 0.3s ease;
+  }
+
+  .cta-button:hover {
+    background: #e0b96a;
+    transform: translateY(-2px);
+    box-shadow: 0 8px 32px rgba(212, 168, 83, 0.3);
+  }
+
+  .cta-button svg {
+    width: 18px;
+    height: 18px;
+    stroke: #000;
+    fill: none;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  /* ========================================
+     FOOTER
+     ======================================== */
+
+  .site-footer {
+    padding: 40px clamp(24px, 5vw, 80px);
+    border-top: 1px solid rgba(255, 255, 255, 0.06);
+    background: #000;
+  }
+
+  .footer-inner {
+    max-width: 1200px;
+    margin: 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 16px;
+  }
+
+  .footer-copy {
+    font-size: 0.75rem;
+    font-weight: 300;
+    color: rgba(255, 255, 255, 0.3);
+    letter-spacing: 0.04em;
+  }
+
+  .footer-links {
+    display: flex;
+    gap: 24px;
+    list-style: none;
+  }
+
+  .footer-links a {
+    font-size: 0.75rem;
+    font-weight: 400;
+    color: rgba(255, 255, 255, 0.3);
+    text-decoration: none;
+    transition: color 0.3s ease;
+    letter-spacing: 0.04em;
+  }
+
+  .footer-links a:hover {
+    color: #D4A853;
+  }
+
+  @media (max-width: 600px) {
+    .footer-inner {
+      flex-direction: column;
+      text-align: center;
+    }
+  }
+</style>
+</head>
+<body>
+
+<!-- ========================================
+     NAVIGATION BAR
+     ======================================== -->
+<nav class="site-nav">
+  <a href="../index.html" class="nav-logo">M<span class="accent">agent</span></a>
+  <ul class="nav-links" id="navLinks">
+    <li><a href="../index.html#mission">미션</a></li>
+    <li><a href="../index.html#services">서비스</a></li>
+    <li><a href="../index.html#ceo">대표 소개</a></li>
+    <li><a href="index.html" style="color: #D4A853;">회사소개</a></li>
+    <li><a href="../mypage/index.html">마이페이지</a></li>
+    <li>
+      <div class="nav-user" id="navUser">
+        <div class="nav-user-avatar">MJ</div>
+        <span class="nav-user-name">김진수</span>
+        <svg class="nav-user-arrow" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9" stroke-linecap="round" stroke-linejoin="round"></polyline></svg>
+        <div class="nav-dropdown" id="navDropdown">
+          <a href="../mypage/profile.html" class="nav-dropdown-item">
+            <svg viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+            내 정보
+          </a>
+          <a href="../mypage/orders.html" class="nav-dropdown-item">
+            <svg viewBox="0 0 24 24"><rect x="1" y="3" width="15" height="13" rx="2"/><path d="M16 8h4a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-4"/></svg>
+            주문내역
+          </a>
+          <a href="../mypage/settings.html" class="nav-dropdown-item">
+            <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+            설정
+          </a>
+          <div class="nav-dropdown-divider"></div>
+          <a href="../index.html" class="nav-dropdown-item logout-item">
+            <svg viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+            로그아웃
+          </a>
+        </div>
+      </div>
+    </li>
+    <li><a href="../index.html#contact" class="nav-cta">상담 신청</a></li>
+  </ul>
+  <div class="nav-hamburger" id="navHamburger" aria-label="메뉴 열기" role="button" tabindex="0">
+    <span></span>
+    <span></span>
+    <span></span>
+  </div>
+</nav>
+
+<!-- ========================================
+     HERO HEADER
+     ======================================== -->
+<header class="about-hero">
+  <div class="section-inner reveal">
+    <p class="about-hero-label">ABOUT US</p>
+    <h1 class="about-hero-title">AI를 통해 새로운 가능성을 여는 사람들</h1>
+    <p class="about-hero-subtitle">Magent는 경험 있는 분들의 제2의 도전을 함께합니다</p>
+  </div>
+</header>
+
+<!-- ========================================
+     COMPANY INTRO
+     ======================================== -->
+<section class="section" style="background: linear-gradient(180deg, #080808 0%, #000 100%);">
+  <div class="section-inner">
+    <div class="intro-grid">
+      <div class="intro-left reveal">
+        <h2 class="intro-brand"><span class="accent">May</span> + <span class="accent">Agent</span> = <span class="accent">Magent</span></h2>
+        <div class="intro-divider"></div>
+        <p class="intro-desc">May의 따뜻한 안내와 Agent의 전문성이 만난 AI 큐레이션 코칭 브랜드입니다. 40~60대 시니어 예비 창업자분들이 AI를 자신의 비즈니스에 자연스럽게 활용할 수 있도록, 복잡한 기술을 쉽고 친절하게 안내합니다.</p>
+      </div>
+      <div class="reveal reveal-delay-1">
+        <div class="info-card">
+          <p class="info-card-title">COMPANY INFO</p>
+          <div class="info-row">
+            <span class="info-label">설립</span>
+            <span class="info-value">2025년</span>
+          </div>
+          <div class="info-row">
+            <span class="info-label">대표</span>
+            <span class="info-value">김진수</span>
+          </div>
+          <div class="info-row">
+            <span class="info-label">소재지</span>
+            <span class="info-value">서울특별시 서초구</span>
+          </div>
+          <div class="info-row">
+            <span class="info-label">사업분야</span>
+            <span class="info-value">AI 비즈니스 교육, 출간 지도, 수익화 컨설팅</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ========================================
+     CORE VALUES
+     ======================================== -->
+<section class="section" style="background: linear-gradient(180deg, #000 0%, #0a0a0a 50%, #000 100%);">
+  <div class="section-inner">
+    <div class="values-header reveal">
+      <p class="values-label">CORE VALUES</p>
+      <h2 class="values-title">핵심 가치</h2>
+    </div>
+    <div class="values-grid">
+      <div class="value-card reveal reveal-delay-1">
+        <div class="value-icon">
+          <svg viewBox="0 0 24 24"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg>
+        </div>
+        <h3 class="value-name">큐레이션</h3>
+        <p class="value-desc">수백 가지 AI 중 당신에게 맞는 것만 골라드립니다. 불필요한 선택지를 줄이고, 꼭 필요한 도구만 엄선하여 안내합니다.</p>
+      </div>
+      <div class="value-card reveal reveal-delay-2">
+        <div class="value-icon">
+          <svg viewBox="0 0 24 24"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>
+        </div>
+        <h3 class="value-name">실전 중심</h3>
+        <p class="value-desc">이론이 아닌, 바로 쓸 수 있는 실무 교육. 배운 그날부터 자신의 사업에 적용할 수 있는 실용적 커리큘럼을 제공합니다.</p>
+      </div>
+      <div class="value-card reveal reveal-delay-3">
+        <div class="value-icon">
+          <svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+        </div>
+        <h3 class="value-name">동반 성장</h3>
+        <p class="value-desc">배움에서 끝나지 않고 수익까지 함께 만듭니다. 교육 이후에도 지속적인 커뮤니티와 멘토링을 통해 성장을 동행합니다.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ========================================
+     TIMELINE
+     ======================================== -->
+<section class="section" style="background: linear-gradient(180deg, #000 0%, #080808 50%, #000 100%); border-top: 1px solid rgba(255,255,255,0.04);">
+  <div class="section-inner">
+    <div class="timeline-header reveal">
+      <p class="timeline-label">HISTORY</p>
+      <h2 class="timeline-title">연혁</h2>
+    </div>
+    <div class="timeline">
+      <div class="timeline-item reveal">
+        <div class="timeline-content">
+          <p class="timeline-date">2025.06</p>
+          <p class="timeline-text">Magent 설립</p>
+        </div>
+        <div class="timeline-dot"></div>
+      </div>
+      <div class="timeline-item reveal reveal-delay-1">
+        <div class="timeline-content">
+          <p class="timeline-date">2025.08</p>
+          <p class="timeline-text">AI 첫걸음 코칭 프로그램 런칭</p>
+        </div>
+        <div class="timeline-dot"></div>
+      </div>
+      <div class="timeline-item reveal reveal-delay-2">
+        <div class="timeline-content">
+          <p class="timeline-date">2025.10</p>
+          <p class="timeline-text">누적 교육생 500명 돌파</p>
+        </div>
+        <div class="timeline-dot"></div>
+      </div>
+      <div class="timeline-item reveal">
+        <div class="timeline-content">
+          <p class="timeline-date">2025.12</p>
+          <p class="timeline-text">공저 작가 87명 배출</p>
+        </div>
+        <div class="timeline-dot"></div>
+      </div>
+      <div class="timeline-item reveal reveal-delay-1">
+        <div class="timeline-content">
+          <p class="timeline-date">2026.01</p>
+          <p class="timeline-text">프리미엄 올인원 과정 출시</p>
+        </div>
+        <div class="timeline-dot"></div>
+      </div>
+      <div class="timeline-item reveal reveal-delay-2">
+        <div class="timeline-content">
+          <p class="timeline-date">2026.03</p>
+          <p class="timeline-text">누적 교육생 2,000명 돌파</p>
+        </div>
+        <div class="timeline-dot"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ========================================
+     CTA SECTION
+     ======================================== -->
+<section class="section cta-section" id="contact">
+  <div class="section-inner">
+    <div class="cta-inner reveal">
+      <h2 class="cta-heading">함께할 준비가 되셨나요?</h2>
+      <a href="../index.html#contact" class="cta-button">
+        상담 신청
+        <svg viewBox="0 0 24 24"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- ========================================
+     FOOTER
+     ======================================== -->
+<footer class="site-footer">
+  <div class="footer-inner">
+    <p class="footer-copy">&copy; 2026 Magent. All rights reserved.</p>
+    <ul class="footer-links">
+      <li><a href="../index.html#mission">미션</a></li>
+      <li><a href="../index.html#services">서비스</a></li>
+      <li><a href="../index.html#contact">상담</a></li>
+    </ul>
+  </div>
+</footer>
+
+<!-- ========================================
+     FIREBASE
+     ======================================== -->
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore-compat.js"></script>
+<script src="../js/firebase-init.js"></script>
+<script src="../js/auth.js"></script>
+<script src="../js/db.js"></script>
+<script src="../js/firebase-ui.js"></script>
+
+<!-- ========================================
+     SCRIPTS
+     ======================================== -->
+<script>
+/* Navigation dropdown */
+(function () {
+  var navUser = document.getElementById('navUser');
+  if (navUser) {
+    navUser.addEventListener('click', function (e) {
+      if (e.target.closest('.nav-dropdown-item')) return;
+      e.stopPropagation();
+      navUser.classList.toggle('open');
+    });
+  }
+  document.addEventListener('click', function (e) {
+    if (navUser && !navUser.contains(e.target)) {
+      navUser.classList.remove('open');
+    }
+  });
+
+  // Mobile hamburger
+  var hamburger = document.getElementById('navHamburger');
+  var navLinks = document.getElementById('navLinks');
+  if (hamburger) {
+    hamburger.addEventListener('click', function () {
+      navLinks.classList.toggle('mobile-open');
+    });
+  }
+})();
+
+/* Scroll reveal animation */
+(function () {
+  var reveals = document.querySelectorAll('.reveal');
+  var observer = new IntersectionObserver(function (entries) {
+    entries.forEach(function (entry) {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('visible');
+      }
+    });
+  }, { threshold: 0.15, rootMargin: '0px 0px -40px 0px' });
+
+  reveals.forEach(function (el) {
+    observer.observe(el);
+  });
+})();
+</script>
+
+</body>
+</html>

@@ -1,0 +1,1561 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>회원 관리 - Magent Admin</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@200;300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+  }
+
+  html {
+    scroll-behavior: smooth;
+  }
+
+  html, body {
+    width: 100%;
+    min-height: 100vh;
+    background: #000;
+    font-family: 'Noto Sans KR', 'Helvetica Neue', Helvetica, Arial, sans-serif;
+    color: #fff;
+  }
+
+  /* ========================================
+     NAVIGATION BAR
+     ======================================== */
+
+  .site-nav {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    z-index: 50;
+    padding: 0 clamp(24px, 5vw, 80px);
+    height: 64px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: rgba(0, 0, 0, 0.8);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+  }
+
+  .nav-left {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+
+  .nav-logo {
+    font-size: 1.1rem;
+    font-weight: 300;
+    letter-spacing: 0.12em;
+    color: rgba(255, 255, 255, 0.85);
+    text-decoration: none;
+    text-transform: uppercase;
+  }
+
+  .nav-logo .accent {
+    color: #D4A853;
+  }
+
+  .nav-admin-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 4px 12px;
+    font-size: 0.65rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: #D4A853;
+    background: rgba(212, 168, 83, 0.1);
+    border: 1px solid rgba(212, 168, 83, 0.2);
+    border-radius: 100px;
+  }
+
+  .nav-right {
+    display: flex;
+    align-items: center;
+    gap: 24px;
+  }
+
+  .nav-links {
+    display: flex;
+    align-items: center;
+    gap: 32px;
+    list-style: none;
+  }
+
+  .nav-links a {
+    font-size: 0.8rem;
+    font-weight: 400;
+    letter-spacing: 0.08em;
+    color: rgba(255, 255, 255, 0.6);
+    text-decoration: none;
+    transition: color 0.3s ease;
+  }
+
+  .nav-links a:hover {
+    color: #D4A853;
+  }
+
+  .nav-user {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    cursor: pointer;
+    padding: 4px;
+    border-radius: 100px;
+    transition: background 0.3s ease;
+  }
+
+  .nav-user:hover {
+    background: rgba(255, 255, 255, 0.05);
+  }
+
+  .nav-user-avatar {
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, rgba(212, 168, 83, 0.25), rgba(212, 168, 83, 0.1));
+    border: 1.5px solid rgba(212, 168, 83, 0.4);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.7rem;
+    font-weight: 600;
+    color: #D4A853;
+    letter-spacing: 0.02em;
+    flex-shrink: 0;
+  }
+
+  .nav-user-name {
+    font-size: 0.8rem;
+    font-weight: 400;
+    color: rgba(255, 255, 255, 0.8);
+    letter-spacing: 0.02em;
+    white-space: nowrap;
+  }
+
+  .nav-hamburger {
+    display: none;
+    flex-direction: column;
+    gap: 5px;
+    cursor: pointer;
+    padding: 4px;
+  }
+
+  .nav-hamburger span {
+    width: 22px;
+    height: 1.5px;
+    background: rgba(255, 255, 255, 0.7);
+    transition: transform 0.3s ease, opacity 0.3s ease;
+  }
+
+  @media (max-width: 768px) {
+    .nav-links {
+      display: none;
+    }
+    .nav-hamburger {
+      display: flex;
+    }
+    .nav-user-name {
+      display: none;
+    }
+  }
+
+  /* ========================================
+     PAGE LAYOUT
+     ======================================== */
+
+  .page-wrapper {
+    display: flex;
+    min-height: 100vh;
+    padding-top: 64px;
+  }
+
+  /* ========================================
+     SIDEBAR
+     ======================================== */
+
+  .sidebar {
+    width: 260px;
+    min-height: calc(100vh - 64px);
+    background: rgba(255, 255, 255, 0.01);
+    border-right: 1px solid rgba(255, 255, 255, 0.06);
+    padding: 32px 16px;
+    position: sticky;
+    top: 64px;
+    flex-shrink: 0;
+  }
+
+  .sidebar-title {
+    font-size: 0.7rem;
+    font-weight: 600;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: #D4A853;
+    padding: 0 12px;
+    margin-bottom: 20px;
+  }
+
+  .sidebar-menu {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .sidebar-menu a {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 14px 16px;
+    font-size: 0.9rem;
+    font-weight: 400;
+    color: rgba(255, 255, 255, 0.5);
+    text-decoration: none;
+    border-radius: 12px;
+    transition: background 0.2s ease, color 0.2s ease, border-left-color 0.2s ease;
+    min-height: 48px;
+    border-left: 3px solid transparent;
+  }
+
+  .sidebar-menu a:hover {
+    background: rgba(255, 255, 255, 0.04);
+    color: rgba(255, 255, 255, 0.8);
+  }
+
+  .sidebar-menu a.active {
+    background: rgba(212, 168, 83, 0.08);
+    color: #D4A853;
+    font-weight: 500;
+    border-left-color: #D4A853;
+  }
+
+  .sidebar-menu a svg {
+    width: 18px;
+    height: 18px;
+    stroke: currentColor;
+    fill: none;
+    stroke-width: 1.5;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    flex-shrink: 0;
+  }
+
+  .sidebar-divider {
+    height: 1px;
+    background: rgba(255, 255, 255, 0.06);
+    margin: 12px 8px;
+  }
+
+  .sidebar-menu a.back-link {
+    color: rgba(255, 255, 255, 0.3);
+    font-size: 0.85rem;
+  }
+
+  .sidebar-menu a.back-link:hover {
+    color: rgba(255, 255, 255, 0.6);
+  }
+
+  /* ========================================
+     MAIN CONTENT
+     ======================================== */
+
+  .main-content {
+    flex: 1;
+    padding: clamp(24px, 4vw, 48px);
+    max-width: 1200px;
+    min-width: 0;
+  }
+
+  .page-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: clamp(20px, 3vw, 32px);
+    flex-wrap: wrap;
+    gap: 16px;
+  }
+
+  .page-title {
+    font-size: clamp(1.6rem, 3vw, 2.2rem);
+    font-weight: 300;
+    color: rgba(255, 255, 255, 0.9);
+  }
+
+  .search-group {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .search-input {
+    padding: 0 16px;
+    height: 44px;
+    font-size: 0.85rem;
+    font-family: 'Noto Sans KR', sans-serif;
+    color: rgba(255, 255, 255, 0.85);
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 12px;
+    outline: none;
+    transition: border-color 0.3s ease;
+    width: 260px;
+  }
+
+  .search-input::placeholder {
+    color: rgba(255, 255, 255, 0.3);
+  }
+
+  .search-input:focus {
+    border-color: #D4A853;
+  }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 0 20px;
+    height: 44px;
+    font-size: 0.85rem;
+    font-family: 'Noto Sans KR', sans-serif;
+    font-weight: 500;
+    border-radius: 12px;
+    border: none;
+    cursor: pointer;
+    transition: background 0.3s ease, opacity 0.3s ease, transform 0.3s ease;
+    white-space: nowrap;
+  }
+
+  .btn-gold {
+    background: #D4A853;
+    color: #000;
+  }
+
+  .btn-gold:hover {
+    opacity: 0.85;
+  }
+
+  .btn-gray {
+    background: rgba(255, 255, 255, 0.08);
+    color: rgba(255, 255, 255, 0.7);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+  }
+
+  .btn-gray:hover {
+    background: rgba(255, 255, 255, 0.12);
+    color: rgba(255, 255, 255, 0.9);
+  }
+
+  .btn-red {
+    background: rgba(248, 113, 113, 0.15);
+    color: #f87171;
+    border: 1px solid rgba(248, 113, 113, 0.2);
+  }
+
+  .btn-red:hover {
+    background: rgba(248, 113, 113, 0.25);
+  }
+
+  .btn-sm {
+    height: 36px;
+    padding: 0 14px;
+    font-size: 0.8rem;
+    border-radius: 10px;
+  }
+
+  /* ========================================
+     FILTER BAR
+     ======================================== */
+
+  .filter-bar {
+    display: flex;
+    align-items: center;
+    gap: 24px;
+    margin-bottom: 20px;
+    flex-wrap: wrap;
+  }
+
+  .filter-group {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .filter-label {
+    font-size: 0.78rem;
+    font-weight: 400;
+    color: rgba(255, 255, 255, 0.4);
+    margin-right: 4px;
+  }
+
+  .pill-tabs {
+    display: flex;
+    gap: 4px;
+  }
+
+  .pill-tab {
+    padding: 6px 14px;
+    font-size: 0.78rem;
+    font-family: 'Noto Sans KR', sans-serif;
+    font-weight: 400;
+    color: rgba(255, 255, 255, 0.5);
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid rgba(255, 255, 255, 0.06);
+    border-radius: 100px;
+    cursor: pointer;
+    transition: background 0.3s ease, color 0.3s ease, border-color 0.3s ease;
+    white-space: nowrap;
+  }
+
+  .pill-tab:hover {
+    color: rgba(255, 255, 255, 0.8);
+    background: rgba(255, 255, 255, 0.06);
+  }
+
+  .pill-tab.active {
+    color: #D4A853;
+    background: rgba(212, 168, 83, 0.1);
+    border-color: rgba(212, 168, 83, 0.2);
+    font-weight: 500;
+  }
+
+  .results-count {
+    font-size: 0.8rem;
+    font-weight: 400;
+    color: rgba(255, 255, 255, 0.35);
+    margin-left: auto;
+  }
+
+  /* ========================================
+     DATA TABLE
+     ======================================== */
+
+  .table-wrapper {
+    border: 1px solid rgba(255, 255, 255, 0.06);
+    border-radius: 20px;
+    background: rgba(255, 255, 255, 0.02);
+    overflow: hidden;
+    margin-bottom: 20px;
+  }
+
+  .table-scroll {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .data-table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 900px;
+  }
+
+  .data-table thead th {
+    font-size: 0.7rem;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: rgba(255, 255, 255, 0.35);
+    padding: 16px 14px;
+    text-align: left;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+    white-space: nowrap;
+    cursor: pointer;
+    user-select: none;
+    transition: color 0.3s ease;
+    position: relative;
+  }
+
+  .data-table thead th:hover {
+    color: rgba(255, 255, 255, 0.6);
+  }
+
+  .data-table thead th .sort-arrow {
+    display: inline-block;
+    margin-left: 4px;
+    font-size: 0.6rem;
+    opacity: 0;
+    transition: opacity 0.3s ease;
+  }
+
+  .data-table thead th.sort-asc .sort-arrow,
+  .data-table thead th.sort-desc .sort-arrow {
+    opacity: 1;
+    color: #D4A853;
+  }
+
+  .data-table thead th.sort-desc .sort-arrow {
+    display: inline-block;
+    transform: rotate(180deg);
+  }
+
+  .data-table thead th:first-child {
+    cursor: default;
+    width: 48px;
+  }
+
+  .data-table tbody td {
+    font-size: 0.85rem;
+    font-weight: 400;
+    color: rgba(255, 255, 255, 0.7);
+    padding: 14px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+    white-space: nowrap;
+  }
+
+  .data-table tbody tr:last-child td {
+    border-bottom: none;
+  }
+
+  .data-table tbody tr {
+    transition: background 0.2s ease;
+  }
+
+  .data-table tbody tr:hover {
+    background: rgba(255, 255, 255, 0.03);
+  }
+
+  .data-table tbody tr.selected {
+    background: rgba(212, 168, 83, 0.04);
+  }
+
+  .data-table .email-col {
+    color: rgba(255, 255, 255, 0.4);
+    font-size: 0.8rem;
+  }
+
+  .data-table .id-col {
+    color: rgba(255, 255, 255, 0.35);
+    font-size: 0.8rem;
+    font-weight: 500;
+  }
+
+  /* Checkbox */
+  .custom-checkbox {
+    width: 18px;
+    height: 18px;
+    border: 1.5px solid rgba(255, 255, 255, 0.15);
+    border-radius: 5px;
+    background: rgba(255, 255, 255, 0.03);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: background 0.3s ease, border-color 0.3s ease;
+    flex-shrink: 0;
+    appearance: none;
+    -webkit-appearance: none;
+  }
+
+  .custom-checkbox:checked {
+    background: #D4A853;
+    border-color: #D4A853;
+  }
+
+  .custom-checkbox:checked::after {
+    content: '';
+    width: 5px;
+    height: 9px;
+    border: solid #000;
+    border-width: 0 2px 2px 0;
+    transform: rotate(45deg) translate(-1px, -1px);
+  }
+
+  /* Status badges */
+  .status-badge {
+    display: inline-flex;
+    padding: 3px 10px;
+    font-size: 0.7rem;
+    font-weight: 500;
+    letter-spacing: 0.04em;
+    border-radius: 100px;
+    white-space: nowrap;
+  }
+
+  .status-badge.active {
+    color: #4ade80;
+    background: rgba(74, 222, 128, 0.1);
+    border: 1px solid rgba(74, 222, 128, 0.15);
+  }
+
+  .status-badge.inactive {
+    color: rgba(255, 255, 255, 0.4);
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+  }
+
+  .status-badge.suspended {
+    color: #f87171;
+    background: rgba(248, 113, 113, 0.1);
+    border: 1px solid rgba(248, 113, 113, 0.15);
+  }
+
+  /* Role badges */
+  .role-badge {
+    display: inline-flex;
+    padding: 3px 10px;
+    font-size: 0.7rem;
+    font-weight: 500;
+    letter-spacing: 0.04em;
+    border-radius: 100px;
+  }
+
+  .role-badge.admin {
+    color: #D4A853;
+    background: rgba(212, 168, 83, 0.1);
+    border: 1px solid rgba(212, 168, 83, 0.15);
+  }
+
+  .role-badge.user {
+    color: rgba(255, 255, 255, 0.5);
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+  }
+
+  /* Action menu */
+  .action-cell {
+    position: relative;
+  }
+
+  .action-trigger {
+    width: 32px;
+    height: 32px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: none;
+    background: transparent;
+    color: rgba(255, 255, 255, 0.4);
+    cursor: pointer;
+    border-radius: 8px;
+    transition: background 0.3s ease, color 0.3s ease;
+    font-size: 1.1rem;
+    letter-spacing: 2px;
+  }
+
+  .action-trigger:hover {
+    background: rgba(255, 255, 255, 0.06);
+    color: rgba(255, 255, 255, 0.7);
+  }
+
+  .action-dropdown {
+    position: absolute;
+    top: 100%;
+    right: 0;
+    min-width: 140px;
+    background: #1a1a1a;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 12px;
+    padding: 6px;
+    z-index: 20;
+    display: none;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+  }
+
+  .action-dropdown.open {
+    display: block;
+  }
+
+  .action-dropdown button {
+    display: block;
+    width: 100%;
+    padding: 10px 14px;
+    font-size: 0.82rem;
+    font-family: 'Noto Sans KR', sans-serif;
+    font-weight: 400;
+    color: rgba(255, 255, 255, 0.7);
+    background: transparent;
+    border: none;
+    cursor: pointer;
+    text-align: left;
+    border-radius: 8px;
+    transition: background 0.2s ease;
+  }
+
+  .action-dropdown button:hover {
+    background: rgba(255, 255, 255, 0.06);
+  }
+
+  .action-dropdown button.danger {
+    color: #f87171;
+  }
+
+  .action-dropdown button.danger:hover {
+    background: rgba(248, 113, 113, 0.1);
+  }
+
+  /* Bulk action bar */
+  .bulk-bar {
+    display: none;
+    align-items: center;
+    gap: 16px;
+    padding: 14px 20px;
+    background: rgba(212, 168, 83, 0.06);
+    border: 1px solid rgba(212, 168, 83, 0.15);
+    border-radius: 14px;
+    margin-bottom: 16px;
+  }
+
+  .bulk-bar.visible {
+    display: flex;
+  }
+
+  .bulk-count {
+    font-size: 0.85rem;
+    font-weight: 500;
+    color: #D4A853;
+  }
+
+  .bulk-actions {
+    display: flex;
+    gap: 8px;
+    margin-left: auto;
+  }
+
+  /* ========================================
+     PAGINATION
+     ======================================== */
+
+  .pagination {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 16px 0;
+  }
+
+  .pagination-info {
+    font-size: 0.8rem;
+    font-weight: 400;
+    color: rgba(255, 255, 255, 0.35);
+  }
+
+  .pagination-buttons {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .page-btn {
+    width: 36px;
+    height: 36px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.82rem;
+    font-family: 'Noto Sans KR', sans-serif;
+    font-weight: 400;
+    color: rgba(255, 255, 255, 0.5);
+    background: transparent;
+    border: 1px solid rgba(255, 255, 255, 0.06);
+    border-radius: 10px;
+    cursor: pointer;
+    transition: background 0.3s ease, color 0.3s ease, border-color 0.3s ease;
+  }
+
+  .page-btn:hover {
+    background: rgba(255, 255, 255, 0.06);
+    color: rgba(255, 255, 255, 0.8);
+  }
+
+  .page-btn.active {
+    background: rgba(212, 168, 83, 0.12);
+    color: #D4A853;
+    border-color: rgba(212, 168, 83, 0.2);
+    font-weight: 500;
+  }
+
+  .page-btn.disabled {
+    opacity: 0.3;
+    cursor: not-allowed;
+  }
+
+  .page-ellipsis {
+    width: 36px;
+    height: 36px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.82rem;
+    color: rgba(255, 255, 255, 0.3);
+  }
+
+  /* ========================================
+     MODAL
+     ======================================== */
+
+  .modal-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 100;
+    background: rgba(0, 0, 0, 0.7);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+  }
+
+  .modal-overlay.open {
+    display: flex;
+  }
+
+  .modal-card {
+    background: #111;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 20px;
+    padding: clamp(24px, 3vw, 36px);
+    max-width: 520px;
+    width: 100%;
+    position: relative;
+    max-height: 90vh;
+    overflow-y: auto;
+  }
+
+  .modal-close {
+    position: absolute;
+    top: 16px;
+    right: 16px;
+    width: 36px;
+    height: 36px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: none;
+    background: rgba(255, 255, 255, 0.05);
+    color: rgba(255, 255, 255, 0.5);
+    cursor: pointer;
+    border-radius: 10px;
+    font-size: 1.2rem;
+    transition: background 0.3s ease, color 0.3s ease;
+  }
+
+  .modal-close:hover {
+    background: rgba(255, 255, 255, 0.1);
+    color: rgba(255, 255, 255, 0.8);
+  }
+
+  .modal-title {
+    font-size: 1.2rem;
+    font-weight: 500;
+    color: rgba(255, 255, 255, 0.9);
+    margin-bottom: 24px;
+  }
+
+  .modal-avatar {
+    width: 64px;
+    height: 64px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, rgba(212, 168, 83, 0.25), rgba(212, 168, 83, 0.1));
+    border: 2px solid rgba(212, 168, 83, 0.3);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.2rem;
+    font-weight: 600;
+    color: #D4A853;
+    margin-bottom: 20px;
+  }
+
+  .modal-info-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin-bottom: 24px;
+  }
+
+  .modal-info-item {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .modal-info-label {
+    font-size: 0.72rem;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: rgba(255, 255, 255, 0.3);
+  }
+
+  .modal-info-value {
+    font-size: 0.9rem;
+    font-weight: 400;
+    color: rgba(255, 255, 255, 0.8);
+  }
+
+  .modal-section-title {
+    font-size: 0.78rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: rgba(255, 255, 255, 0.35);
+    margin-bottom: 12px;
+    padding-top: 16px;
+    border-top: 1px solid rgba(255, 255, 255, 0.06);
+  }
+
+  .modal-actions {
+    display: flex;
+    gap: 8px;
+    margin-top: 24px;
+    padding-top: 20px;
+    border-top: 1px solid rgba(255, 255, 255, 0.06);
+  }
+
+  .modal-actions .btn {
+    flex: 1;
+  }
+
+  /* Mobile tabs */
+  .mobile-tabs {
+    display: none;
+  }
+
+  /* ========================================
+     FOOTER
+     ======================================== */
+
+  .site-footer {
+    padding: 40px clamp(24px, 5vw, 80px);
+    border-top: 1px solid rgba(255, 255, 255, 0.06);
+    background: #000;
+  }
+
+  .footer-inner {
+    max-width: 1200px;
+    margin: 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .footer-copy {
+    font-size: 0.75rem;
+    font-weight: 300;
+    color: rgba(255, 255, 255, 0.3);
+    letter-spacing: 0.04em;
+  }
+
+  /* ========================================
+     RESPONSIVE
+     ======================================== */
+
+  @media (max-width: 900px) {
+    .sidebar {
+      display: none;
+    }
+
+    .mobile-tabs {
+      display: flex !important;
+      overflow-x: auto;
+      gap: 8px;
+      padding: 0 0 16px 0;
+      margin-bottom: 24px;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+    }
+
+    .mobile-tabs::-webkit-scrollbar {
+      display: none;
+    }
+
+    .mobile-tab {
+      flex-shrink: 0;
+      padding: 10px 18px;
+      font-size: 0.82rem;
+      font-weight: 400;
+      color: rgba(255, 255, 255, 0.5);
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      border-radius: 100px;
+      text-decoration: none;
+      white-space: nowrap;
+      transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+      min-height: 44px;
+      display: flex;
+      align-items: center;
+    }
+
+    .mobile-tab:hover {
+      color: rgba(255, 255, 255, 0.8);
+      background: rgba(255, 255, 255, 0.05);
+    }
+
+    .mobile-tab.active {
+      color: #D4A853;
+      background: rgba(212, 168, 83, 0.08);
+      border-color: rgba(212, 168, 83, 0.2);
+      font-weight: 500;
+    }
+
+    .page-header {
+      flex-direction: column;
+      align-items: flex-start;
+    }
+
+    .search-group {
+      width: 100%;
+    }
+
+    .search-input {
+      flex: 1;
+      width: auto;
+    }
+
+    .filter-bar {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 12px;
+    }
+
+    .results-count {
+      margin-left: 0;
+    }
+  }
+
+  @media (max-width: 600px) {
+    .footer-inner {
+      flex-direction: column;
+      text-align: center;
+    }
+  }
+</style>
+</head>
+<body>
+
+<!-- ========================================
+     NAVIGATION BAR
+     ======================================== -->
+<nav class="site-nav">
+  <div class="nav-left">
+    <a href="../index.html" class="nav-logo">M<span class="accent">agent</span> Admin</a>
+    <span class="nav-admin-label">
+      <svg viewBox="0 0 24 24" width="12" height="12" stroke="#D4A853" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+      관리자 모드
+    </span>
+  </div>
+  <div class="nav-right">
+    <ul class="nav-links" id="navLinks">
+      <li><a href="../index.html">메인 사이트</a></li>
+      <li><a href="../mypage/index.html">마이페이지</a></li>
+      <li>
+        <div class="nav-user" id="navUser">
+          <div class="nav-user-avatar">AD</div>
+          <span class="nav-user-name">관리자</span>
+        </div>
+      </li>
+    </ul>
+    <div class="nav-hamburger" id="navHamburger" aria-label="메뉴 열기" role="button" tabindex="0">
+      <span></span>
+      <span></span>
+      <span></span>
+    </div>
+  </div>
+</nav>
+
+<!-- ========================================
+     PAGE LAYOUT
+     ======================================== -->
+<div class="page-wrapper">
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <p class="sidebar-title">Admin</p>
+    <ul class="sidebar-menu">
+      <li>
+        <a href="index.html">
+          <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+          대시보드
+        </a>
+      </li>
+      <li>
+        <a href="users.html" class="active">
+          <svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+          회원 관리
+        </a>
+      </li>
+      <li>
+        <a href="#">
+          <svg viewBox="0 0 24 24"><rect x="1" y="3" width="15" height="13" rx="2"/><path d="M16 8h4a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-4"/></svg>
+          주문 관리
+        </a>
+      </li>
+      <li>
+        <a href="products.html">
+          <svg viewBox="0 0 24 24"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+          상품 관리
+        </a>
+      </li>
+      <li>
+        <a href="#">
+          <svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+          콘텐츠 관리
+        </a>
+      </li>
+      <li>
+        <a href="#">
+          <svg viewBox="0 0 24 24"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+          매출 통계
+        </a>
+      </li>
+      <li>
+        <a href="#">
+          <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+          설정
+        </a>
+      </li>
+    </ul>
+    <div class="sidebar-divider"></div>
+    <ul class="sidebar-menu">
+      <li>
+        <a href="../index.html" class="back-link">
+          <svg viewBox="0 0 24 24"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
+          메인 사이트
+        </a>
+      </li>
+    </ul>
+  </aside>
+
+  <!-- MAIN CONTENT -->
+  <main class="main-content">
+
+    <!-- Mobile tabs -->
+    <div class="mobile-tabs">
+      <a href="index.html" class="mobile-tab">대시보드</a>
+      <a href="users.html" class="mobile-tab active">회원 관리</a>
+      <a href="#" class="mobile-tab">주문 관리</a>
+      <a href="products.html" class="mobile-tab">상품 관리</a>
+      <a href="#" class="mobile-tab">매출 통계</a>
+      <a href="#" class="mobile-tab">설정</a>
+    </div>
+
+    <!-- Header -->
+    <div class="page-header">
+      <h1 class="page-title">회원 관리</h1>
+      <div class="search-group">
+        <input type="text" class="search-input" id="searchInput" placeholder="이름 또는 이메일 검색">
+        <button class="btn btn-gold btn-sm" id="searchBtn">검색</button>
+      </div>
+    </div>
+
+    <!-- Filter bar -->
+    <div class="filter-bar">
+      <div class="filter-group">
+        <span class="filter-label">역할</span>
+        <div class="pill-tabs" id="roleFilter">
+          <button class="pill-tab active" data-role="all">전체</button>
+          <button class="pill-tab" data-role="사용자">사용자</button>
+          <button class="pill-tab" data-role="관리자">관리자</button>
+        </div>
+      </div>
+      <div class="filter-group">
+        <span class="filter-label">상태</span>
+        <div class="pill-tabs" id="statusFilter">
+          <button class="pill-tab active" data-status="all">전체</button>
+          <button class="pill-tab" data-status="활성">활성</button>
+          <button class="pill-tab" data-status="비활성">비활성</button>
+          <button class="pill-tab" data-status="정지">정지</button>
+        </div>
+      </div>
+      <span class="results-count" id="resultsCount">총 847명</span>
+    </div>
+
+    <!-- Bulk action bar -->
+    <div class="bulk-bar" id="bulkBar">
+      <span class="bulk-count" id="bulkCount">0명 선택됨</span>
+      <div class="bulk-actions">
+        <button class="btn btn-gray btn-sm" id="bulkStatusBtn">상태 변경</button>
+        <button class="btn btn-red btn-sm" id="bulkDeleteBtn">일괄 삭제</button>
+      </div>
+    </div>
+
+    <!-- Table -->
+    <div class="table-wrapper">
+      <div class="table-scroll">
+        <table class="data-table" id="usersTable">
+          <thead>
+            <tr>
+              <th><input type="checkbox" class="custom-checkbox" id="selectAll"></th>
+              <th data-sort="id">ID <span class="sort-arrow">&#9650;</span></th>
+              <th data-sort="name">이름 <span class="sort-arrow">&#9650;</span></th>
+              <th data-sort="email">이메일 <span class="sort-arrow">&#9650;</span></th>
+              <th data-sort="role">역할 <span class="sort-arrow">&#9650;</span></th>
+              <th data-sort="status">상태 <span class="sort-arrow">&#9650;</span></th>
+              <th data-sort="joinDate">가입일 <span class="sort-arrow">&#9650;</span></th>
+              <th data-sort="lastLogin">최근 로그인 <span class="sort-arrow">&#9650;</span></th>
+              <th>액션</th>
+            </tr>
+          </thead>
+          <tbody id="tableBody">
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Pagination -->
+    <div class="pagination">
+      <span class="pagination-info">1-20 / 847</span>
+      <div class="pagination-buttons" id="paginationButtons">
+        <button class="page-btn" id="prevPage">&#8249;</button>
+        <button class="page-btn active">1</button>
+        <button class="page-btn">2</button>
+        <button class="page-btn">3</button>
+        <span class="page-ellipsis">...</span>
+        <button class="page-btn">43</button>
+        <button class="page-btn" id="nextPage">&#8250;</button>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<!-- ========================================
+     USER DETAIL MODAL
+     ======================================== -->
+<div class="modal-overlay" id="userModal">
+  <div class="modal-card">
+    <button class="modal-close" id="modalClose">&#10005;</button>
+    <h2 class="modal-title">회원 상세 정보</h2>
+    <div class="modal-avatar" id="modalAvatar">--</div>
+    <div class="modal-info-grid">
+      <div class="modal-info-item">
+        <span class="modal-info-label">이름</span>
+        <span class="modal-info-value" id="modalName">-</span>
+      </div>
+      <div class="modal-info-item">
+        <span class="modal-info-label">이메일</span>
+        <span class="modal-info-value" id="modalEmail">-</span>
+      </div>
+      <div class="modal-info-item">
+        <span class="modal-info-label">역할</span>
+        <span class="modal-info-value" id="modalRole">-</span>
+      </div>
+      <div class="modal-info-item">
+        <span class="modal-info-label">상태</span>
+        <span class="modal-info-value" id="modalStatus">-</span>
+      </div>
+      <div class="modal-info-item">
+        <span class="modal-info-label">가입일</span>
+        <span class="modal-info-value" id="modalJoinDate">-</span>
+      </div>
+      <div class="modal-info-item">
+        <span class="modal-info-label">최근 로그인</span>
+        <span class="modal-info-value" id="modalLastLogin">-</span>
+      </div>
+    </div>
+    <p class="modal-section-title">주문 내역 요약</p>
+    <div class="modal-info-grid">
+      <div class="modal-info-item">
+        <span class="modal-info-label">총 주문 수</span>
+        <span class="modal-info-value" id="modalOrders">-</span>
+      </div>
+      <div class="modal-info-item">
+        <span class="modal-info-label">총 결제 금액</span>
+        <span class="modal-info-value" id="modalSpent">-</span>
+      </div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-gold btn-sm">역할 변경</button>
+      <button class="btn btn-gray btn-sm">상태 변경</button>
+      <button class="btn btn-gray btn-sm" id="modalCloseBtn">닫기</button>
+    </div>
+  </div>
+</div>
+
+<!-- ========================================
+     FOOTER
+     ======================================== -->
+<footer class="site-footer">
+  <div class="footer-inner">
+    <p class="footer-copy">&copy; 2026 Magent. All rights reserved.</p>
+  </div>
+</footer>
+
+<!-- ========================================
+     FIREBASE
+     ======================================== -->
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore-compat.js"></script>
+<script src="../js/firebase-init.js"></script>
+<script src="../js/auth.js"></script>
+<script src="../js/db.js"></script>
+<script src="../js/firebase-ui.js"></script>
+
+<!-- ========================================
+     SCRIPTS
+     ======================================== -->
+<script>
+/* Auth Guard */
+(function () {
+  localStorage.setItem('userRole', 'admin');
+  var role = localStorage.getItem('userRole');
+  if (role !== 'admin') {
+    window.location.href = '../index.html';
+    return;
+  }
+})();
+
+/* ---- DATA ---- */
+var usersData = [
+  { id: 'USR-001', name: '이수진', email: 'sujin@email.com', role: '사용자', status: '활성', joinDate: '2025.08.12', lastLogin: '2026.03.21', orders: 3, spent: '1,240,000' },
+  { id: 'USR-002', name: '박영호', email: 'yhpark@email.com', role: '사용자', status: '활성', joinDate: '2025.09.03', lastLogin: '2026.03.20', orders: 2, spent: '700,000' },
+  { id: 'USR-003', name: '최은미', email: 'emchoi@email.com', role: '관리자', status: '활성', joinDate: '2025.06.15', lastLogin: '2026.03.22', orders: 0, spent: '0' },
+  { id: 'USR-004', name: '한상우', email: 'swhan@email.com', role: '사용자', status: '비활성', joinDate: '2025.10.22', lastLogin: '2026.01.15', orders: 1, spent: '350,000' },
+  { id: 'USR-005', name: '정미라', email: 'mira@email.com', role: '사용자', status: '정지', joinDate: '2025.11.01', lastLogin: '2025.12.30', orders: 1, spent: '890,000' },
+  { id: 'USR-006', name: '김태현', email: 'thkim@email.com', role: '사용자', status: '활성', joinDate: '2025.07.20', lastLogin: '2026.03.19', orders: 4, spent: '2,580,000' },
+  { id: 'USR-007', name: '윤서연', email: 'syoon@email.com', role: '사용자', status: '활성', joinDate: '2025.12.05', lastLogin: '2026.03.22', orders: 2, spent: '1,200,000' },
+  { id: 'USR-008', name: '장민수', email: 'msjang@email.com', role: '관리자', status: '활성', joinDate: '2025.05.10', lastLogin: '2026.03.22', orders: 0, spent: '0' },
+  { id: 'USR-009', name: '송지영', email: 'jysong@email.com', role: '사용자', status: '비활성', joinDate: '2025.11.18', lastLogin: '2026.02.05', orders: 1, spent: '350,000' },
+  { id: 'USR-010', name: '오현준', email: 'hjoh@email.com', role: '사용자', status: '활성', joinDate: '2025.08.30', lastLogin: '2026.03.18', orders: 3, spent: '2,440,000' },
+  { id: 'USR-011', name: '임가은', email: 'gelim@email.com', role: '사용자', status: '활성', joinDate: '2025.09.15', lastLogin: '2026.03.21', orders: 2, spent: '1,240,000' },
+  { id: 'USR-012', name: '배준혁', email: 'jhbae@email.com', role: '사용자', status: '정지', joinDate: '2025.10.08', lastLogin: '2026.01.20', orders: 1, spent: '350,000' },
+  { id: 'USR-013', name: '노하린', email: 'hrnoh@email.com', role: '사용자', status: '활성', joinDate: '2025.12.20', lastLogin: '2026.03.20', orders: 1, spent: '890,000' },
+  { id: 'USR-014', name: '권도윤', email: 'dykwon@email.com', role: '사용자', status: '활성', joinDate: '2026.01.03', lastLogin: '2026.03.19', orders: 2, spent: '1,240,000' },
+  { id: 'USR-015', name: '유은서', email: 'esyoo@email.com', role: '관리자', status: '활성', joinDate: '2025.04.22', lastLogin: '2026.03.22', orders: 0, spent: '0' },
+  { id: 'USR-016', name: '홍성민', email: 'smhong@email.com', role: '사용자', status: '비활성', joinDate: '2025.11.25', lastLogin: '2026.02.10', orders: 1, spent: '1,200,000' },
+  { id: 'USR-017', name: '문채원', email: 'cwmoon@email.com', role: '사용자', status: '활성', joinDate: '2026.01.15', lastLogin: '2026.03.21', orders: 1, spent: '350,000' },
+  { id: 'USR-018', name: '서예준', email: 'yjseo@email.com', role: '사용자', status: '활성', joinDate: '2025.10.30', lastLogin: '2026.03.17', orders: 2, spent: '2,090,000' },
+  { id: 'USR-019', name: '안소율', email: 'syan@email.com', role: '사용자', status: '정지', joinDate: '2025.09.28', lastLogin: '2025.11.15', orders: 0, spent: '0' },
+  { id: 'USR-020', name: '조우진', email: 'wjcho@email.com', role: '사용자', status: '활성', joinDate: '2026.02.01', lastLogin: '2026.03.22', orders: 1, spent: '2,900,000' }
+];
+
+/* ---- RENDER TABLE ---- */
+var tableBody = document.getElementById('tableBody');
+var currentRoleFilter = 'all';
+var currentStatusFilter = 'all';
+var currentSearch = '';
+var sortCol = null;
+var sortDir = 'asc';
+
+function getFilteredData() {
+  return usersData.filter(function(u) {
+    var roleMatch = currentRoleFilter === 'all' || u.role === currentRoleFilter;
+    var statusMatch = currentStatusFilter === 'all' || u.status === currentStatusFilter;
+    var searchMatch = !currentSearch || u.name.toLowerCase().indexOf(currentSearch.toLowerCase()) !== -1 || u.email.toLowerCase().indexOf(currentSearch.toLowerCase()) !== -1;
+    return roleMatch && statusMatch && searchMatch;
+  });
+}
+
+function renderTable() {
+  var data = getFilteredData();
+
+  if (sortCol) {
+    data.sort(function(a, b) {
+      var va = a[sortCol] || '';
+      var vb = b[sortCol] || '';
+      if (va < vb) return sortDir === 'asc' ? -1 : 1;
+      if (va > vb) return sortDir === 'asc' ? 1 : -1;
+      return 0;
+    });
+  }
+
+  document.getElementById('resultsCount').textContent = '총 ' + data.length + '명';
+
+  var html = '';
+  data.forEach(function(u) {
+    var statusClass = u.status === '활성' ? 'active' : u.status === '비활성' ? 'inactive' : 'suspended';
+    var roleClass = u.role === '관리자' ? 'admin' : 'user';
+    html += '<tr data-id="' + u.id + '">';
+    html += '<td><input type="checkbox" class="custom-checkbox row-check" data-id="' + u.id + '"></td>';
+    html += '<td class="id-col">' + u.id + '</td>';
+    html += '<td>' + u.name + '</td>';
+    html += '<td class="email-col">' + u.email + '</td>';
+    html += '<td><span class="role-badge ' + roleClass + '">' + u.role + '</span></td>';
+    html += '<td><span class="status-badge ' + statusClass + '">' + u.status + '</span></td>';
+    html += '<td>' + u.joinDate + '</td>';
+    html += '<td>' + u.lastLogin + '</td>';
+    html += '<td class="action-cell">';
+    html += '<button class="action-trigger" data-id="' + u.id + '">&#8943;</button>';
+    html += '<div class="action-dropdown" data-id="' + u.id + '">';
+    html += '<button data-action="detail" data-id="' + u.id + '">상세보기</button>';
+    html += '<button data-action="role" data-id="' + u.id + '">역할 변경</button>';
+    html += '<button data-action="status" data-id="' + u.id + '">상태 변경</button>';
+    html += '<button data-action="delete" data-id="' + u.id + '" class="danger">삭제</button>';
+    html += '</div>';
+    html += '</td>';
+    html += '</tr>';
+  });
+  tableBody.innerHTML = html;
+  document.getElementById('selectAll').checked = false;
+  updateBulkBar();
+}
+
+renderTable();
+
+/* ---- SORT ---- */
+document.querySelectorAll('.data-table thead th[data-sort]').forEach(function(th) {
+  th.addEventListener('click', function() {
+    var col = th.getAttribute('data-sort');
+    document.querySelectorAll('.data-table thead th').forEach(function(t) {
+      t.classList.remove('sort-asc', 'sort-desc');
+    });
+    if (sortCol === col) {
+      sortDir = sortDir === 'asc' ? 'desc' : 'asc';
+    } else {
+      sortCol = col;
+      sortDir = 'asc';
+    }
+    th.classList.add(sortDir === 'asc' ? 'sort-asc' : 'sort-desc');
+    renderTable();
+  });
+});
+
+/* ---- FILTERS ---- */
+document.getElementById('roleFilter').addEventListener('click', function(e) {
+  var tab = e.target.closest('.pill-tab');
+  if (!tab) return;
+  this.querySelectorAll('.pill-tab').forEach(function(t) { t.classList.remove('active'); });
+  tab.classList.add('active');
+  currentRoleFilter = tab.getAttribute('data-role');
+  renderTable();
+});
+
+document.getElementById('statusFilter').addEventListener('click', function(e) {
+  var tab = e.target.closest('.pill-tab');
+  if (!tab) return;
+  this.querySelectorAll('.pill-tab').forEach(function(t) { t.classList.remove('active'); });
+  tab.classList.add('active');
+  currentStatusFilter = tab.getAttribute('data-status');
+  renderTable();
+});
+
+/* ---- SEARCH ---- */
+document.getElementById('searchInput').addEventListener('input', function() {
+  currentSearch = this.value;
+  renderTable();
+});
+
+/* ---- CHECKBOXES ---- */
+document.getElementById('selectAll').addEventListener('change', function() {
+  var checked = this.checked;
+  document.querySelectorAll('.row-check').forEach(function(cb) {
+    cb.checked = checked;
+    cb.closest('tr').classList.toggle('selected', checked);
+  });
+  updateBulkBar();
+});
+
+tableBody.addEventListener('change', function(e) {
+  if (e.target.classList.contains('row-check')) {
+    e.target.closest('tr').classList.toggle('selected', e.target.checked);
+    var allChecks = document.querySelectorAll('.row-check');
+    var allChecked = Array.from(allChecks).every(function(c) { return c.checked; });
+    document.getElementById('selectAll').checked = allChecked;
+    updateBulkBar();
+  }
+});
+
+function updateBulkBar() {
+  var checked = document.querySelectorAll('.row-check:checked');
+  var bar = document.getElementById('bulkBar');
+  if (checked.length > 0) {
+    bar.classList.add('visible');
+    document.getElementById('bulkCount').textContent = checked.length + '명 선택됨';
+  } else {
+    bar.classList.remove('visible');
+  }
+}
+
+/* ---- ACTION DROPDOWN ---- */
+var openDropdown = null;
+
+tableBody.addEventListener('click', function(e) {
+  var trigger = e.target.closest('.action-trigger');
+  if (trigger) {
+    e.stopPropagation();
+    var id = trigger.getAttribute('data-id');
+    var dd = tableBody.querySelector('.action-dropdown[data-id="' + id + '"]');
+    if (openDropdown && openDropdown !== dd) {
+      openDropdown.classList.remove('open');
+    }
+    dd.classList.toggle('open');
+    openDropdown = dd.classList.contains('open') ? dd : null;
+    return;
+  }
+
+  var actionBtn = e.target.closest('.action-dropdown button');
+  if (actionBtn) {
+    var action = actionBtn.getAttribute('data-action');
+    var uid = actionBtn.getAttribute('data-id');
+    if (openDropdown) {
+      openDropdown.classList.remove('open');
+      openDropdown = null;
+    }
+    if (action === 'detail') {
+      openUserModal(uid);
+    }
+    return;
+  }
+});
+
+document.addEventListener('click', function() {
+  if (openDropdown) {
+    openDropdown.classList.remove('open');
+    openDropdown = null;
+  }
+});
+
+/* ---- MODAL ---- */
+function openUserModal(userId) {
+  var user = usersData.find(function(u) { return u.id === userId; });
+  if (!user) return;
+
+  document.getElementById('modalAvatar').textContent = user.name.substring(0, 1);
+  document.getElementById('modalName').textContent = user.name;
+  document.getElementById('modalEmail').textContent = user.email;
+  document.getElementById('modalRole').textContent = user.role;
+  document.getElementById('modalStatus').textContent = user.status;
+  document.getElementById('modalJoinDate').textContent = user.joinDate;
+  document.getElementById('modalLastLogin').textContent = user.lastLogin;
+  document.getElementById('modalOrders').textContent = user.orders + '건';
+  document.getElementById('modalSpent').textContent = '\u20A9' + user.spent;
+
+  document.getElementById('userModal').classList.add('open');
+}
+
+function closeUserModal() {
+  document.getElementById('userModal').classList.remove('open');
+}
+
+document.getElementById('modalClose').addEventListener('click', closeUserModal);
+document.getElementById('modalCloseBtn').addEventListener('click', closeUserModal);
+document.getElementById('userModal').addEventListener('click', function(e) {
+  if (e.target === this) closeUserModal();
+});
+
+/* ---- PAGINATION ---- */
+document.getElementById('paginationButtons').addEventListener('click', function(e) {
+  var btn = e.target.closest('.page-btn');
+  if (!btn || btn.classList.contains('disabled')) return;
+  this.querySelectorAll('.page-btn').forEach(function(b) { b.classList.remove('active'); });
+  btn.classList.add('active');
+});
+
+/* Mobile hamburger */
+(function () {
+  var hamburger = document.getElementById('navHamburger');
+  var navLinks = document.getElementById('navLinks');
+  if (hamburger) {
+    hamburger.addEventListener('click', function () {
+      navLinks.classList.toggle('mobile-open');
+    });
+  }
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,23 @@
+{
+  "hosting": {
+    "site": "magent-bc1e4",
+    "public": ".",
+    "ignore": [
+      "firebase.json",
+      "firestore.rules",
+      ".env*",
+      "**/.*",
+      "**/node_modules/**",
+      "js/seed-data.js"
+    ],
+    "rewrites": [
+      {
+        "source": "**",
+        "destination": "/index.html"
+      }
+    ]
+  },
+  "firestore": {
+    "rules": "firestore.rules"
+  }
+}

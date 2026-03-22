@@ -1,0 +1,1428 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>주문내역 - Magent</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@200;300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+  }
+
+  html {
+    scroll-behavior: smooth;
+  }
+
+  html, body {
+    width: 100%;
+    min-height: 100vh;
+    background: #000;
+    font-family: 'Noto Sans KR', 'Helvetica Neue', Helvetica, Arial, sans-serif;
+    color: #fff;
+  }
+
+  /* ========================================
+     NAVIGATION BAR (always visible)
+     ======================================== */
+
+  .site-nav {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    z-index: 50;
+    padding: 0 clamp(24px, 5vw, 80px);
+    height: 64px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: rgba(0, 0, 0, 0.8);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+  }
+
+  .nav-logo {
+    font-size: 1.1rem;
+    font-weight: 300;
+    letter-spacing: 0.12em;
+    color: rgba(255, 255, 255, 0.85);
+    text-decoration: none;
+    text-transform: uppercase;
+  }
+
+  .nav-logo .accent {
+    color: #D4A853;
+  }
+
+  .nav-links {
+    display: flex;
+    align-items: center;
+    gap: 32px;
+    list-style: none;
+  }
+
+  .nav-links a {
+    font-size: 0.8rem;
+    font-weight: 400;
+    letter-spacing: 0.08em;
+    color: rgba(255, 255, 255, 0.6);
+    text-decoration: none;
+    transition: color 0.3s ease;
+  }
+
+  .nav-links a:hover {
+    color: #D4A853;
+  }
+
+  .nav-cta {
+    padding: 8px 20px;
+    border: 1px solid #D4A853;
+    border-radius: 100px;
+    color: #D4A853 !important;
+    font-weight: 500 !important;
+    transition: background 0.3s ease, color 0.3s ease !important;
+  }
+
+  .nav-cta:hover {
+    background: #D4A853;
+    color: #000 !important;
+  }
+
+  .nav-user {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    cursor: pointer;
+    padding: 4px;
+    border-radius: 100px;
+    transition: background 0.3s ease;
+  }
+
+  .nav-user:hover {
+    background: rgba(255, 255, 255, 0.05);
+  }
+
+  .nav-user-avatar {
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, rgba(212, 168, 83, 0.25), rgba(212, 168, 83, 0.1));
+    border: 1.5px solid rgba(212, 168, 83, 0.4);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.7rem;
+    font-weight: 600;
+    color: #D4A853;
+    letter-spacing: 0.02em;
+    flex-shrink: 0;
+  }
+
+  .nav-user-name {
+    font-size: 0.8rem;
+    font-weight: 400;
+    color: rgba(255, 255, 255, 0.8);
+    letter-spacing: 0.02em;
+    white-space: nowrap;
+  }
+
+  .nav-user-arrow {
+    width: 14px;
+    height: 14px;
+    stroke: rgba(255, 255, 255, 0.4);
+    fill: none;
+    stroke-width: 2;
+    transition: transform 0.3s ease;
+  }
+
+  .nav-user.open .nav-user-arrow {
+    transform: rotate(180deg);
+  }
+
+  .nav-dropdown {
+    position: absolute;
+    top: calc(100% + 12px);
+    right: 0;
+    min-width: 200px;
+    background: rgba(10, 10, 10, 0.92);
+    backdrop-filter: blur(24px);
+    -webkit-backdrop-filter: blur(24px);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 16px;
+    padding: 8px;
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(-8px);
+    transition: opacity 0.25s ease, visibility 0.25s ease, transform 0.25s ease;
+    box-shadow: 0 12px 40px rgba(0, 0, 0, 0.6);
+  }
+
+  .nav-user.open .nav-dropdown {
+    opacity: 1;
+    visibility: visible;
+    transform: translateY(0);
+  }
+
+  .nav-dropdown-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 12px 16px;
+    font-size: 0.85rem;
+    font-weight: 400;
+    color: rgba(255, 255, 255, 0.7);
+    text-decoration: none;
+    border-radius: 10px;
+    transition: background 0.2s ease, color 0.2s ease;
+    cursor: pointer;
+  }
+
+  .nav-dropdown-item:hover {
+    background: rgba(255, 255, 255, 0.06);
+    color: #fff;
+  }
+
+  .nav-dropdown-item svg {
+    width: 16px;
+    height: 16px;
+    stroke: rgba(255, 255, 255, 0.4);
+    fill: none;
+    stroke-width: 1.5;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    flex-shrink: 0;
+  }
+
+  .nav-dropdown-item:hover svg {
+    stroke: #D4A853;
+  }
+
+  .nav-dropdown-divider {
+    height: 1px;
+    background: rgba(255, 255, 255, 0.06);
+    margin: 6px 8px;
+  }
+
+  .nav-dropdown-item.logout-item {
+    color: rgba(248, 113, 113, 0.7);
+  }
+
+  .nav-dropdown-item.logout-item:hover {
+    color: #f87171;
+    background: rgba(248, 113, 113, 0.08);
+  }
+
+  .nav-dropdown-item.logout-item svg {
+    stroke: rgba(248, 113, 113, 0.5);
+  }
+
+  .nav-dropdown-item.logout-item:hover svg {
+    stroke: #f87171;
+  }
+
+  .nav-hamburger {
+    display: none;
+    flex-direction: column;
+    gap: 5px;
+    cursor: pointer;
+    padding: 4px;
+  }
+
+  .nav-hamburger span {
+    width: 22px;
+    height: 1.5px;
+    background: rgba(255, 255, 255, 0.7);
+    transition: transform 0.3s ease, opacity 0.3s ease;
+  }
+
+  @media (max-width: 768px) {
+    .nav-links {
+      display: none;
+    }
+    .nav-hamburger {
+      display: flex;
+    }
+    .nav-links.mobile-open {
+      display: flex;
+      flex-direction: column;
+      position: absolute;
+      top: 64px;
+      left: 0;
+      width: 100%;
+      background: rgba(0, 0, 0, 0.95);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      padding: 24px;
+      gap: 20px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+    }
+    .nav-links.mobile-open a {
+      font-size: 1rem;
+    }
+  }
+
+  /* ========================================
+     PAGE LAYOUT
+     ======================================== */
+
+  .page-wrapper {
+    display: flex;
+    min-height: 100vh;
+    padding-top: 64px;
+  }
+
+  /* ========================================
+     SIDEBAR
+     ======================================== */
+
+  .sidebar {
+    width: 260px;
+    min-height: calc(100vh - 64px);
+    background: rgba(255, 255, 255, 0.01);
+    border-right: 1px solid rgba(255, 255, 255, 0.06);
+    padding: 32px 16px;
+    position: sticky;
+    top: 64px;
+    flex-shrink: 0;
+  }
+
+  .sidebar-title {
+    font-size: 0.7rem;
+    font-weight: 600;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: #D4A853;
+    padding: 0 12px;
+    margin-bottom: 20px;
+  }
+
+  .sidebar-menu {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .sidebar-menu a {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 14px 16px;
+    font-size: 0.9rem;
+    font-weight: 400;
+    color: rgba(255, 255, 255, 0.5);
+    text-decoration: none;
+    border-radius: 12px;
+    transition: background 0.2s ease, color 0.2s ease;
+    min-height: 48px;
+  }
+
+  .sidebar-menu a:hover {
+    background: rgba(255, 255, 255, 0.04);
+    color: rgba(255, 255, 255, 0.8);
+  }
+
+  .sidebar-menu a.active {
+    background: rgba(212, 168, 83, 0.08);
+    color: #D4A853;
+    font-weight: 500;
+  }
+
+  .sidebar-menu a svg {
+    width: 18px;
+    height: 18px;
+    stroke: currentColor;
+    fill: none;
+    stroke-width: 1.5;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    flex-shrink: 0;
+  }
+
+  .sidebar-divider {
+    height: 1px;
+    background: rgba(255, 255, 255, 0.06);
+    margin: 12px 8px;
+  }
+
+  .sidebar-menu a.back-link {
+    color: rgba(255, 255, 255, 0.3);
+    font-size: 0.85rem;
+  }
+
+  .sidebar-menu a.back-link:hover {
+    color: rgba(255, 255, 255, 0.6);
+  }
+
+  /* ========================================
+     MAIN CONTENT
+     ======================================== */
+
+  .main-content {
+    flex: 1;
+    padding: clamp(24px, 4vw, 48px);
+    max-width: 960px;
+  }
+
+  .page-title {
+    font-size: clamp(1.6rem, 3vw, 2.2rem);
+    font-weight: 300;
+    color: rgba(255, 255, 255, 0.9);
+    margin-bottom: 8px;
+  }
+
+  .page-subtitle {
+    font-size: 0.9rem;
+    font-weight: 300;
+    color: rgba(255, 255, 255, 0.4);
+    margin-bottom: clamp(24px, 4vw, 40px);
+  }
+
+  /* ========================================
+     SUMMARY BAR
+     ======================================== */
+
+  .summary-bar {
+    display: flex;
+    align-items: center;
+    gap: 32px;
+    padding: 20px 28px;
+    border: 1px solid rgba(255, 255, 255, 0.06);
+    border-radius: 16px;
+    background: rgba(255, 255, 255, 0.02);
+    margin-bottom: 24px;
+  }
+
+  .summary-item {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+  }
+
+  .summary-label {
+    font-size: 0.85rem;
+    font-weight: 300;
+    color: rgba(255, 255, 255, 0.4);
+  }
+
+  .summary-value {
+    font-size: 1.1rem;
+    font-weight: 500;
+    color: #D4A853;
+  }
+
+  .summary-divider {
+    width: 1px;
+    height: 24px;
+    background: rgba(255, 255, 255, 0.08);
+  }
+
+  /* ========================================
+     FILTER TABS
+     ======================================== */
+
+  .filter-tabs {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 24px;
+    flex-wrap: wrap;
+  }
+
+  .filter-tab {
+    padding: 10px 20px;
+    font-size: 0.85rem;
+    font-weight: 400;
+    color: rgba(255, 255, 255, 0.5);
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid rgba(255, 255, 255, 0.06);
+    border-radius: 100px;
+    cursor: pointer;
+    transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+    min-height: 44px;
+    display: flex;
+    align-items: center;
+    font-family: inherit;
+  }
+
+  .filter-tab:hover {
+    color: rgba(255, 255, 255, 0.8);
+    background: rgba(255, 255, 255, 0.05);
+  }
+
+  .filter-tab.active {
+    color: #D4A853;
+    background: rgba(212, 168, 83, 0.08);
+    border-color: rgba(212, 168, 83, 0.2);
+    font-weight: 500;
+  }
+
+  .filter-tab .count {
+    margin-left: 6px;
+    font-size: 0.75rem;
+    color: rgba(255, 255, 255, 0.3);
+  }
+
+  .filter-tab.active .count {
+    color: rgba(212, 168, 83, 0.6);
+  }
+
+  /* ========================================
+     ORDER CARDS
+     ======================================== */
+
+  .order-cards {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .order-card {
+    border: 1px solid rgba(255, 255, 255, 0.06);
+    border-radius: 20px;
+    background: rgba(255, 255, 255, 0.02);
+    overflow: hidden;
+    transition: border-color 0.3s ease, background 0.3s ease;
+  }
+
+  .order-card:hover {
+    border-color: rgba(212, 168, 83, 0.12);
+    background: rgba(255, 255, 255, 0.025);
+  }
+
+  .order-card-main {
+    padding: clamp(20px, 2.5vw, 28px);
+  }
+
+  .order-card-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 16px;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .order-id {
+    font-size: 0.8rem;
+    font-weight: 500;
+    color: rgba(255, 255, 255, 0.5);
+    letter-spacing: 0.04em;
+  }
+
+  .order-date {
+    font-size: 0.8rem;
+    font-weight: 300;
+    color: rgba(255, 255, 255, 0.35);
+  }
+
+  .order-card-body {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+
+  .order-product {
+    flex: 1;
+    min-width: 200px;
+  }
+
+  .order-product-name {
+    font-size: 1.05rem;
+    font-weight: 400;
+    color: rgba(255, 255, 255, 0.85);
+    margin-bottom: 4px;
+  }
+
+  .order-product-price {
+    font-size: 1rem;
+    font-weight: 500;
+    color: rgba(255, 255, 255, 0.6);
+  }
+
+  .order-status-area {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+
+  .order-status {
+    display: inline-flex;
+    padding: 6px 14px;
+    font-size: 0.75rem;
+    font-weight: 500;
+    letter-spacing: 0.04em;
+    border-radius: 100px;
+    white-space: nowrap;
+  }
+
+  .order-status.status-progress {
+    color: #60a5fa;
+    background: rgba(96, 165, 250, 0.1);
+    border: 1px solid rgba(96, 165, 250, 0.15);
+  }
+
+  .order-status.status-complete {
+    color: #4ade80;
+    background: rgba(74, 222, 128, 0.1);
+    border: 1px solid rgba(74, 222, 128, 0.15);
+  }
+
+  .order-status.status-cancel {
+    color: #f87171;
+    background: rgba(248, 113, 113, 0.1);
+    border: 1px solid rgba(248, 113, 113, 0.15);
+  }
+
+  .order-detail-btn {
+    padding: 8px 18px;
+    font-size: 0.8rem;
+    font-weight: 400;
+    color: rgba(255, 255, 255, 0.5);
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 100px;
+    cursor: pointer;
+    transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+    font-family: inherit;
+    min-height: 40px;
+  }
+
+  .order-detail-btn:hover {
+    background: rgba(255, 255, 255, 0.08);
+    color: rgba(255, 255, 255, 0.8);
+    border-color: rgba(255, 255, 255, 0.15);
+  }
+
+  /* ========================================
+     STEP PROGRESS (for active orders)
+     ======================================== */
+
+  .order-card-expand {
+    display: none;
+    padding: 0 clamp(20px, 2.5vw, 28px) clamp(20px, 2.5vw, 28px);
+    border-top: 1px solid rgba(255, 255, 255, 0.04);
+  }
+
+  .order-card-expand.open {
+    display: block;
+  }
+
+  .step-progress {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 20px 0;
+    position: relative;
+  }
+
+  .step-progress::before {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 0;
+    right: 0;
+    height: 2px;
+    background: rgba(255, 255, 255, 0.06);
+    transform: translateY(-10px);
+  }
+
+  .step {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    position: relative;
+    z-index: 1;
+    flex: 1;
+  }
+
+  .step-dot {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.04);
+    border: 2px solid rgba(255, 255, 255, 0.1);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.3s ease;
+  }
+
+  .step-dot svg {
+    width: 14px;
+    height: 14px;
+    stroke: rgba(255, 255, 255, 0.3);
+    fill: none;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    opacity: 0;
+  }
+
+  .step.completed .step-dot {
+    background: rgba(74, 222, 128, 0.15);
+    border-color: rgba(74, 222, 128, 0.4);
+  }
+
+  .step.completed .step-dot svg {
+    opacity: 1;
+    stroke: #4ade80;
+  }
+
+  .step.current .step-dot {
+    background: rgba(96, 165, 250, 0.15);
+    border-color: rgba(96, 165, 250, 0.5);
+    box-shadow: 0 0 12px rgba(96, 165, 250, 0.2);
+  }
+
+  .step-label {
+    font-size: 0.75rem;
+    font-weight: 300;
+    color: rgba(255, 255, 255, 0.35);
+    text-align: center;
+    white-space: nowrap;
+  }
+
+  .step.completed .step-label {
+    color: rgba(74, 222, 128, 0.7);
+  }
+
+  .step.current .step-label {
+    color: rgba(96, 165, 250, 0.8);
+    font-weight: 500;
+  }
+
+  .expand-details {
+    margin-top: 16px;
+    padding-top: 16px;
+    border-top: 1px solid rgba(255, 255, 255, 0.04);
+  }
+
+  .expand-row {
+    display: flex;
+    justify-content: space-between;
+    padding: 8px 0;
+    font-size: 0.85rem;
+  }
+
+  .expand-label {
+    color: rgba(255, 255, 255, 0.4);
+    font-weight: 300;
+  }
+
+  .expand-value {
+    color: rgba(255, 255, 255, 0.7);
+    font-weight: 400;
+  }
+
+  /* ========================================
+     MOBILE TABS
+     ======================================== */
+
+  .mobile-tabs {
+    display: none;
+  }
+
+  /* ========================================
+     FOOTER
+     ======================================== */
+
+  .site-footer {
+    padding: 40px clamp(24px, 5vw, 80px);
+    border-top: 1px solid rgba(255, 255, 255, 0.06);
+    background: #000;
+  }
+
+  .footer-inner {
+    max-width: 1200px;
+    margin: 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 16px;
+  }
+
+  .footer-copy {
+    font-size: 0.75rem;
+    font-weight: 300;
+    color: rgba(255, 255, 255, 0.3);
+    letter-spacing: 0.04em;
+  }
+
+  .footer-links {
+    display: flex;
+    gap: 24px;
+    list-style: none;
+  }
+
+  .footer-links a {
+    font-size: 0.75rem;
+    font-weight: 400;
+    color: rgba(255, 255, 255, 0.3);
+    text-decoration: none;
+    transition: color 0.3s ease;
+    letter-spacing: 0.04em;
+  }
+
+  .footer-links a:hover {
+    color: #D4A853;
+  }
+
+  /* ========================================
+     RESPONSIVE
+     ======================================== */
+
+  @media (max-width: 900px) {
+    .sidebar {
+      display: none;
+    }
+
+    .mobile-tabs {
+      display: flex !important;
+      overflow-x: auto;
+      gap: 8px;
+      padding: 0 0 16px 0;
+      margin-bottom: 24px;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+    }
+
+    .mobile-tabs::-webkit-scrollbar {
+      display: none;
+    }
+
+    .mobile-tab {
+      flex-shrink: 0;
+      padding: 10px 18px;
+      font-size: 0.82rem;
+      font-weight: 400;
+      color: rgba(255, 255, 255, 0.5);
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      border-radius: 100px;
+      text-decoration: none;
+      white-space: nowrap;
+      transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+      min-height: 44px;
+      display: flex;
+      align-items: center;
+    }
+
+    .mobile-tab:hover {
+      color: rgba(255, 255, 255, 0.8);
+      background: rgba(255, 255, 255, 0.05);
+    }
+
+    .mobile-tab.active {
+      color: #D4A853;
+      background: rgba(212, 168, 83, 0.08);
+      border-color: rgba(212, 168, 83, 0.2);
+      font-weight: 500;
+    }
+
+    .summary-bar {
+      flex-wrap: wrap;
+      gap: 16px;
+    }
+
+    .step-label {
+      font-size: 0.65rem;
+    }
+  }
+
+  @media (max-width: 600px) {
+    .order-card-body {
+      flex-direction: column;
+      align-items: flex-start;
+    }
+
+    .order-status-area {
+      width: 100%;
+      justify-content: space-between;
+    }
+
+    .footer-inner {
+      flex-direction: column;
+      text-align: center;
+    }
+  }
+</style>
+</head>
+<body>
+
+<!-- ========================================
+     NAVIGATION BAR
+     ======================================== -->
+<nav class="site-nav">
+  <a href="../index.html" class="nav-logo">M<span class="accent">agent</span></a>
+  <ul class="nav-links" id="navLinks">
+    <li><a href="../index.html#mission">미션</a></li>
+    <li><a href="../index.html#services">서비스</a></li>
+    <li><a href="../index.html#ceo">대표 소개</a></li>
+    <li><a href="index.html" style="color: #D4A853;">마이페이지</a></li>
+    <li>
+      <div class="nav-user" id="navUser">
+        <div class="nav-user-avatar">MJ</div>
+        <span class="nav-user-name">김진수</span>
+        <svg class="nav-user-arrow" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9" stroke-linecap="round" stroke-linejoin="round"></polyline></svg>
+        <div class="nav-dropdown" id="navDropdown">
+          <a href="profile.html" class="nav-dropdown-item">
+            <svg viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+            내 정보
+          </a>
+          <a href="orders.html" class="nav-dropdown-item">
+            <svg viewBox="0 0 24 24"><rect x="1" y="3" width="15" height="13" rx="2"/><path d="M16 8h4a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-4"/></svg>
+            주문내역
+          </a>
+          <a href="settings.html" class="nav-dropdown-item">
+            <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+            설정
+          </a>
+          <div class="nav-dropdown-divider"></div>
+          <a href="../index.html" class="nav-dropdown-item logout-item">
+            <svg viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+            로그아웃
+          </a>
+        </div>
+      </div>
+    </li>
+    <li><a href="../index.html#contact" class="nav-cta">상담 신청</a></li>
+  </ul>
+  <div class="nav-hamburger" id="navHamburger" aria-label="메뉴 열기" role="button" tabindex="0">
+    <span></span>
+    <span></span>
+    <span></span>
+  </div>
+</nav>
+
+<!-- ========================================
+     PAGE LAYOUT
+     ======================================== -->
+<div class="page-wrapper">
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <p class="sidebar-title">마이페이지</p>
+    <ul class="sidebar-menu">
+      <li>
+        <a href="index.html">
+          <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+          대시보드
+        </a>
+      </li>
+      <li>
+        <a href="profile.html">
+          <svg viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+          내 정보 관리
+        </a>
+      </li>
+      <li>
+        <a href="orders.html" class="active">
+          <svg viewBox="0 0 24 24"><rect x="1" y="3" width="15" height="13" rx="2"/><path d="M16 8h4a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-4"/></svg>
+          주문/배송 조회
+        </a>
+      </li>
+      <li>
+        <a href="#">
+          <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+          포인트 내역
+        </a>
+      </li>
+      <li>
+        <a href="#">
+          <svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+          고객센터
+        </a>
+      </li>
+      <li>
+        <a href="settings.html">
+          <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+          설정
+        </a>
+      </li>
+    </ul>
+    <div class="sidebar-divider"></div>
+    <ul class="sidebar-menu">
+      <li>
+        <a href="../index.html" class="back-link">
+          <svg viewBox="0 0 24 24"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
+          홈으로 돌아가기
+        </a>
+      </li>
+    </ul>
+  </aside>
+
+  <!-- MAIN CONTENT -->
+  <main class="main-content">
+
+    <h1 class="page-title">주문/배송 조회</h1>
+    <p class="page-subtitle">나의 주문 내역을 확인하세요</p>
+
+    <!-- Mobile tabs -->
+    <div class="mobile-tabs">
+      <a href="index.html" class="mobile-tab">대시보드</a>
+      <a href="profile.html" class="mobile-tab">내 정보 관리</a>
+      <a href="orders.html" class="mobile-tab active">주문/배송</a>
+      <a href="#" class="mobile-tab">포인트</a>
+      <a href="#" class="mobile-tab">고객센터</a>
+      <a href="settings.html" class="mobile-tab">설정</a>
+    </div>
+
+    <!-- Summary -->
+    <div class="summary-bar">
+      <div class="summary-item">
+        <span class="summary-label">총 주문</span>
+        <span class="summary-value">8건</span>
+      </div>
+      <div class="summary-divider"></div>
+      <div class="summary-item">
+        <span class="summary-label">총 결제</span>
+        <span class="summary-value">4,730,000원</span>
+      </div>
+    </div>
+
+    <!-- Filter tabs -->
+    <div class="filter-tabs">
+      <button class="filter-tab active" data-filter="all">전체 <span class="count">8</span></button>
+      <button class="filter-tab" data-filter="progress">진행중 <span class="count">2</span></button>
+      <button class="filter-tab" data-filter="complete">완료 <span class="count">5</span></button>
+      <button class="filter-tab" data-filter="cancel">취소/환불 <span class="count">1</span></button>
+    </div>
+
+    <!-- Order cards -->
+    <div class="order-cards" id="orderCards">
+
+      <!-- Order 1 -->
+      <div class="order-card" data-status="progress">
+        <div class="order-card-main">
+          <div class="order-card-top">
+            <span class="order-id">ORD-1208</span>
+            <span class="order-date">2026.03.15</span>
+          </div>
+          <div class="order-card-body">
+            <div class="order-product">
+              <p class="order-product-name">1:1 맞춤 코칭</p>
+              <p class="order-product-price">890,000원</p>
+            </div>
+            <div class="order-status-area">
+              <span class="order-status status-progress">진행중</span>
+              <button class="order-detail-btn" onclick="toggleExpand(this)">상세보기</button>
+            </div>
+          </div>
+        </div>
+        <div class="order-card-expand">
+          <div class="step-progress">
+            <div class="step completed">
+              <div class="step-dot"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></div>
+              <span class="step-label">결제완료</span>
+            </div>
+            <div class="step completed">
+              <div class="step-dot"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></div>
+              <span class="step-label">수업 준비중</span>
+            </div>
+            <div class="step current">
+              <div class="step-dot"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></div>
+              <span class="step-label">수업 진행중</span>
+            </div>
+            <div class="step">
+              <div class="step-dot"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></div>
+              <span class="step-label">수료</span>
+            </div>
+          </div>
+          <div class="expand-details">
+            <div class="expand-row">
+              <span class="expand-label">결제 수단</span>
+              <span class="expand-value">신용카드</span>
+            </div>
+            <div class="expand-row">
+              <span class="expand-label">수업 시작일</span>
+              <span class="expand-value">2026.03.20</span>
+            </div>
+            <div class="expand-row">
+              <span class="expand-label">담당 코치</span>
+              <span class="expand-value">김진수 (May)</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Order 2 -->
+      <div class="order-card" data-status="complete">
+        <div class="order-card-main">
+          <div class="order-card-top">
+            <span class="order-id">ORD-1195</span>
+            <span class="order-date">2026.02.28</span>
+          </div>
+          <div class="order-card-body">
+            <div class="order-product">
+              <p class="order-product-name">그룹 강의</p>
+              <p class="order-product-price">350,000원</p>
+            </div>
+            <div class="order-status-area">
+              <span class="order-status status-complete">완료</span>
+              <button class="order-detail-btn" onclick="toggleExpand(this)">상세보기</button>
+            </div>
+          </div>
+        </div>
+        <div class="order-card-expand">
+          <div class="expand-details">
+            <div class="expand-row">
+              <span class="expand-label">결제 수단</span>
+              <span class="expand-value">계좌이체</span>
+            </div>
+            <div class="expand-row">
+              <span class="expand-label">수업 기간</span>
+              <span class="expand-value">2026.02.28 ~ 2026.03.14</span>
+            </div>
+            <div class="expand-row">
+              <span class="expand-label">수료일</span>
+              <span class="expand-value">2026.03.14</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Order 3 -->
+      <div class="order-card" data-status="complete">
+        <div class="order-card-main">
+          <div class="order-card-top">
+            <span class="order-id">ORD-1182</span>
+            <span class="order-date">2026.02.10</span>
+          </div>
+          <div class="order-card-body">
+            <div class="order-product">
+              <p class="order-product-name">AI 첫걸음</p>
+              <p class="order-product-price">350,000원</p>
+            </div>
+            <div class="order-status-area">
+              <span class="order-status status-complete">완료</span>
+              <button class="order-detail-btn" onclick="toggleExpand(this)">상세보기</button>
+            </div>
+          </div>
+        </div>
+        <div class="order-card-expand">
+          <div class="expand-details">
+            <div class="expand-row">
+              <span class="expand-label">결제 수단</span>
+              <span class="expand-value">신용카드</span>
+            </div>
+            <div class="expand-row">
+              <span class="expand-label">수업 기간</span>
+              <span class="expand-value">2026.02.10 ~ 2026.02.24</span>
+            </div>
+            <div class="expand-row">
+              <span class="expand-label">수료일</span>
+              <span class="expand-value">2026.02.24</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Order 4 -->
+      <div class="order-card" data-status="progress">
+        <div class="order-card-main">
+          <div class="order-card-top">
+            <span class="order-id">ORD-1170</span>
+            <span class="order-date">2026.01.20</span>
+          </div>
+          <div class="order-card-body">
+            <div class="order-product">
+              <p class="order-product-name">출간작가 과정</p>
+              <p class="order-product-price">1,200,000원</p>
+            </div>
+            <div class="order-status-area">
+              <span class="order-status status-progress">진행중</span>
+              <button class="order-detail-btn" onclick="toggleExpand(this)">상세보기</button>
+            </div>
+          </div>
+        </div>
+        <div class="order-card-expand">
+          <div class="step-progress">
+            <div class="step completed">
+              <div class="step-dot"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></div>
+              <span class="step-label">결제완료</span>
+            </div>
+            <div class="step completed">
+              <div class="step-dot"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></div>
+              <span class="step-label">수업 준비중</span>
+            </div>
+            <div class="step current">
+              <div class="step-dot"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></div>
+              <span class="step-label">수업 진행중</span>
+            </div>
+            <div class="step">
+              <div class="step-dot"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></div>
+              <span class="step-label">수료</span>
+            </div>
+          </div>
+          <div class="expand-details">
+            <div class="expand-row">
+              <span class="expand-label">결제 수단</span>
+              <span class="expand-value">신용카드 (3개월 분할)</span>
+            </div>
+            <div class="expand-row">
+              <span class="expand-label">수업 시작일</span>
+              <span class="expand-value">2026.02.01</span>
+            </div>
+            <div class="expand-row">
+              <span class="expand-label">담당 코치</span>
+              <span class="expand-value">김진수 (May)</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Order 5 -->
+      <div class="order-card" data-status="complete">
+        <div class="order-card-main">
+          <div class="order-card-top">
+            <span class="order-id">ORD-1155</span>
+            <span class="order-date">2025.12.05</span>
+          </div>
+          <div class="order-card-body">
+            <div class="order-product">
+              <p class="order-product-name">그룹 강의</p>
+              <p class="order-product-price">350,000원</p>
+            </div>
+            <div class="order-status-area">
+              <span class="order-status status-complete">완료</span>
+              <button class="order-detail-btn" onclick="toggleExpand(this)">상세보기</button>
+            </div>
+          </div>
+        </div>
+        <div class="order-card-expand">
+          <div class="expand-details">
+            <div class="expand-row">
+              <span class="expand-label">결제 수단</span>
+              <span class="expand-value">계좌이체</span>
+            </div>
+            <div class="expand-row">
+              <span class="expand-label">수업 기간</span>
+              <span class="expand-value">2025.12.05 ~ 2025.12.19</span>
+            </div>
+            <div class="expand-row">
+              <span class="expand-label">수료일</span>
+              <span class="expand-value">2025.12.19</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Order 6 -->
+      <div class="order-card" data-status="complete">
+        <div class="order-card-main">
+          <div class="order-card-top">
+            <span class="order-id">ORD-1140</span>
+            <span class="order-date">2025.11.15</span>
+          </div>
+          <div class="order-card-body">
+            <div class="order-product">
+              <p class="order-product-name">AI 첫걸음</p>
+              <p class="order-product-price">350,000원</p>
+            </div>
+            <div class="order-status-area">
+              <span class="order-status status-complete">완료</span>
+              <button class="order-detail-btn" onclick="toggleExpand(this)">상세보기</button>
+            </div>
+          </div>
+        </div>
+        <div class="order-card-expand">
+          <div class="expand-details">
+            <div class="expand-row">
+              <span class="expand-label">결제 수단</span>
+              <span class="expand-value">신용카드</span>
+            </div>
+            <div class="expand-row">
+              <span class="expand-label">수업 기간</span>
+              <span class="expand-value">2025.11.15 ~ 2025.11.29</span>
+            </div>
+            <div class="expand-row">
+              <span class="expand-label">수료일</span>
+              <span class="expand-value">2025.11.29</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Order 7 -->
+      <div class="order-card" data-status="cancel">
+        <div class="order-card-main">
+          <div class="order-card-top">
+            <span class="order-id">ORD-1130</span>
+            <span class="order-date">2025.10.20</span>
+          </div>
+          <div class="order-card-body">
+            <div class="order-product">
+              <p class="order-product-name">1:1 맞춤 코칭</p>
+              <p class="order-product-price">890,000원</p>
+            </div>
+            <div class="order-status-area">
+              <span class="order-status status-cancel">취소</span>
+              <button class="order-detail-btn" onclick="toggleExpand(this)">상세보기</button>
+            </div>
+          </div>
+        </div>
+        <div class="order-card-expand">
+          <div class="expand-details">
+            <div class="expand-row">
+              <span class="expand-label">취소 사유</span>
+              <span class="expand-value">일정 변경</span>
+            </div>
+            <div class="expand-row">
+              <span class="expand-label">취소일</span>
+              <span class="expand-value">2025.10.22</span>
+            </div>
+            <div class="expand-row">
+              <span class="expand-label">환불 상태</span>
+              <span class="expand-value">환불 완료</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Order 8 -->
+      <div class="order-card" data-status="complete">
+        <div class="order-card-main">
+          <div class="order-card-top">
+            <span class="order-id">ORD-1120</span>
+            <span class="order-date">2025.09.10</span>
+          </div>
+          <div class="order-card-body">
+            <div class="order-product">
+              <p class="order-product-name">그룹 강의</p>
+              <p class="order-product-price">350,000원</p>
+            </div>
+            <div class="order-status-area">
+              <span class="order-status status-complete">완료</span>
+              <button class="order-detail-btn" onclick="toggleExpand(this)">상세보기</button>
+            </div>
+          </div>
+        </div>
+        <div class="order-card-expand">
+          <div class="expand-details">
+            <div class="expand-row">
+              <span class="expand-label">결제 수단</span>
+              <span class="expand-value">계좌이체</span>
+            </div>
+            <div class="expand-row">
+              <span class="expand-label">수업 기간</span>
+              <span class="expand-value">2025.09.10 ~ 2025.09.24</span>
+            </div>
+            <div class="expand-row">
+              <span class="expand-label">수료일</span>
+              <span class="expand-value">2025.09.24</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+  </main>
+</div>
+
+<!-- ========================================
+     FOOTER
+     ======================================== -->
+<footer class="site-footer">
+  <div class="footer-inner">
+    <p class="footer-copy">&copy; 2026 Magent. All rights reserved.</p>
+    <ul class="footer-links">
+      <li><a href="../index.html#mission">미션</a></li>
+      <li><a href="../index.html#services">서비스</a></li>
+      <li><a href="../index.html#contact">상담</a></li>
+    </ul>
+  </div>
+</footer>
+
+<!-- ========================================
+     FIREBASE
+     ======================================== -->
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore-compat.js"></script>
+<script src="../js/firebase-init.js"></script>
+<script src="../js/auth.js"></script>
+<script src="../js/db.js"></script>
+<script src="../js/firebase-ui.js"></script>
+
+<!-- ========================================
+     SCRIPTS
+     ======================================== -->
+<script>
+/* Navigation dropdown */
+(function () {
+  var navUser = document.getElementById('navUser');
+  if (navUser) {
+    navUser.addEventListener('click', function (e) {
+      if (e.target.closest('.nav-dropdown-item')) return;
+      e.stopPropagation();
+      navUser.classList.toggle('open');
+    });
+  }
+  document.addEventListener('click', function (e) {
+    if (navUser && !navUser.contains(e.target)) {
+      navUser.classList.remove('open');
+    }
+  });
+
+  // Mobile hamburger
+  var hamburger = document.getElementById('navHamburger');
+  var navLinks = document.getElementById('navLinks');
+  if (hamburger) {
+    hamburger.addEventListener('click', function () {
+      navLinks.classList.toggle('mobile-open');
+    });
+  }
+})();
+
+/* Toggle expand */
+function toggleExpand(btn) {
+  var card = btn.closest('.order-card');
+  var expand = card.querySelector('.order-card-expand');
+  if (expand.classList.contains('open')) {
+    expand.classList.remove('open');
+    btn.textContent = '상세보기';
+  } else {
+    expand.classList.add('open');
+    btn.textContent = '접기';
+  }
+}
+
+/* Filter tabs */
+(function () {
+  var tabs = document.querySelectorAll('.filter-tab');
+  var cards = document.querySelectorAll('.order-card');
+
+  tabs.forEach(function (tab) {
+    tab.addEventListener('click', function () {
+      tabs.forEach(function (t) { t.classList.remove('active'); });
+      tab.classList.add('active');
+
+      var filter = tab.getAttribute('data-filter');
+
+      cards.forEach(function (card) {
+        var status = card.getAttribute('data-status');
+        if (filter === 'all' || status === filter) {
+          card.style.display = '';
+        } else {
+          card.style.display = 'none';
+        }
+      });
+    });
+  });
+})();
+</script>
+
+</body>
+</html>

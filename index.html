@@ -1,0 +1,1807 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Magent - AI를 내 일에 활용하는 방법</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@200;300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+  }
+
+  html {
+    scroll-behavior: smooth;
+  }
+
+  html, body {
+    width: 100%;
+    background: #000;
+    font-family: 'Noto Sans KR', 'Helvetica Neue', Helvetica, Arial, sans-serif;
+    color: #fff;
+  }
+
+  /* ========================================
+     HERO SECTION - PRESERVED AS-IS
+     ======================================== */
+
+  .hero {
+    position: relative;
+    width: 100vw;
+    height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  #bgVideo {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    z-index: 1;
+  }
+
+  .gradient-overlay {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 2;
+    background: linear-gradient(
+      180deg,
+      rgba(0, 0, 0, 0.45) 0%,
+      rgba(0, 0, 0, 0.05) 40%,
+      rgba(0, 0, 0, 0.05) 60%,
+      rgba(0, 0, 0, 0.50) 100%
+    );
+    pointer-events: none;
+  }
+
+  .content {
+    position: relative;
+    z-index: 3;
+    text-align: center;
+    color: #fff;
+    pointer-events: none;
+    user-select: none;
+  }
+
+  .title {
+    font-size: clamp(2rem, 6vw, 4.5rem);
+    font-weight: 200;
+    letter-spacing: 0.05em;
+    color: rgba(255, 255, 255, 0.9);
+    line-height: 1.3;
+    margin-bottom: 0.3em;
+    text-shadow: 0 2px 40px rgba(0, 0, 0, 0.4);
+  }
+
+  .subtitle {
+    font-size: clamp(0.95rem, 2.2vw, 1.4rem);
+    font-weight: 300;
+    letter-spacing: 0.1em;
+    color: rgba(255, 255, 255, 0.55);
+    text-shadow: 0 1px 20px rgba(0, 0, 0, 0.3);
+  }
+
+  .webcam-container {
+    position: fixed;
+    bottom: 24px;
+    right: 24px;
+    width: 200px;
+    height: 150px;
+    border-radius: 14px;
+    overflow: hidden;
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    z-index: 10;
+    opacity: 0;
+    transition: opacity 0.6s ease;
+    box-shadow: 0 0 30px rgba(255, 255, 255, 0.06), 0 4px 20px rgba(0, 0, 0, 0.5);
+  }
+
+  .webcam-container.visible {
+    opacity: 0.75;
+  }
+
+  .webcam-container:hover {
+    opacity: 1;
+  }
+
+  #webcam {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transform: scaleX(-1);
+  }
+
+  .status-badge {
+    position: fixed;
+    bottom: 186px;
+    right: 24px;
+    z-index: 10;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 18px;
+    border-radius: 100px;
+    background: rgba(0, 0, 0, 0.6);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    font-size: 0.8rem;
+    font-weight: 400;
+    letter-spacing: 0.06em;
+    color: rgba(255, 255, 255, 0.8);
+    opacity: 0;
+    transition: opacity 0.6s ease, background 0.3s ease;
+  }
+
+  .status-badge.visible {
+    opacity: 1;
+  }
+
+  .status-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #666;
+    transition: background 0.3s ease, box-shadow 0.3s ease;
+  }
+
+  .status-dot.open {
+    background: #4ade80;
+    box-shadow: 0 0 8px rgba(74, 222, 128, 0.6);
+  }
+
+  .status-dot.closed {
+    background: #f87171;
+    box-shadow: 0 0 8px rgba(248, 113, 113, 0.6);
+  }
+
+  .status-dot.none {
+    background: #666;
+    box-shadow: none;
+  }
+
+  /* Start overlay */
+  .start-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 100;
+    background: rgba(0, 0, 0, 0.85);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: opacity 0.8s ease, visibility 0.8s ease;
+  }
+
+  .start-overlay.hidden {
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+  }
+
+  .start-icon {
+    width: 100px;
+    height: 100px;
+    border: 2px solid rgba(255, 255, 255, 0.3);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 2rem;
+    transition: border-color 0.3s ease, transform 0.3s ease;
+  }
+
+  .start-overlay:hover .start-icon {
+    border-color: rgba(255, 255, 255, 0.7);
+    transform: scale(1.05);
+  }
+
+  .start-icon svg {
+    width: 44px;
+    height: 44px;
+    fill: none;
+    stroke: rgba(255, 255, 255, 0.6);
+    stroke-width: 1.5;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    transition: stroke 0.3s ease;
+  }
+
+  .start-overlay:hover .start-icon svg {
+    stroke: rgba(255, 255, 255, 0.9);
+  }
+
+  .start-text {
+    font-size: 1.2rem;
+    font-weight: 300;
+    letter-spacing: 0.2em;
+    color: rgba(255, 255, 255, 0.6);
+    text-transform: uppercase;
+    margin-bottom: 0.6rem;
+  }
+
+  .start-subtext {
+    font-size: 0.8rem;
+    font-weight: 300;
+    letter-spacing: 0.1em;
+    color: rgba(255, 255, 255, 0.3);
+  }
+
+  .loading-spinner {
+    display: none;
+    width: 36px;
+    height: 36px;
+    border: 2px solid rgba(255, 255, 255, 0.15);
+    border-top-color: rgba(255, 255, 255, 0.7);
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+    margin-bottom: 1.5rem;
+  }
+
+  .loading-spinner.active {
+    display: block;
+  }
+
+  @keyframes spin {
+    to { transform: rotate(360deg); }
+  }
+
+  .progress-label {
+    display: none;
+    font-size: 0.85rem;
+    font-weight: 300;
+    letter-spacing: 0.1em;
+    color: rgba(255, 255, 255, 0.5);
+  }
+
+  .progress-label.active {
+    display: block;
+  }
+
+  /* Hero scroll indicator */
+  .hero-scroll-indicator {
+    position: absolute;
+    bottom: 32px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 5;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    opacity: 0.5;
+    animation: scrollBounce 2s ease-in-out infinite;
+  }
+
+  .hero-scroll-indicator span {
+    font-size: 0.7rem;
+    font-weight: 300;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: rgba(255, 255, 255, 0.5);
+  }
+
+  .hero-scroll-indicator svg {
+    width: 20px;
+    height: 20px;
+    stroke: rgba(255, 255, 255, 0.5);
+    fill: none;
+    stroke-width: 2;
+  }
+
+  @keyframes scrollBounce {
+    0%, 100% { transform: translateX(-50%) translateY(0); }
+    50% { transform: translateX(-50%) translateY(8px); }
+  }
+
+  /* ========================================
+     NAVIGATION BAR
+     ======================================== */
+
+  .site-nav {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    z-index: 50;
+    padding: 0 clamp(24px, 5vw, 80px);
+    height: 64px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: rgba(0, 0, 0, 0);
+    backdrop-filter: blur(0px);
+    -webkit-backdrop-filter: blur(0px);
+    border-bottom: 1px solid rgba(255, 255, 255, 0);
+    transition: background 0.4s ease, backdrop-filter 0.4s ease, border-bottom 0.4s ease;
+    transform: translateY(-100%);
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .site-nav.visible {
+    transform: translateY(0);
+    opacity: 1;
+    pointer-events: auto;
+    background: rgba(0, 0, 0, 0.8);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+  }
+
+  .nav-logo {
+    font-size: 1.1rem;
+    font-weight: 300;
+    letter-spacing: 0.12em;
+    color: rgba(255, 255, 255, 0.85);
+    text-decoration: none;
+    text-transform: uppercase;
+  }
+
+  .nav-logo .accent {
+    color: #D4A853;
+  }
+
+  .nav-links {
+    display: flex;
+    align-items: center;
+    gap: 32px;
+    list-style: none;
+  }
+
+  .nav-links a {
+    font-size: 0.8rem;
+    font-weight: 400;
+    letter-spacing: 0.08em;
+    color: rgba(255, 255, 255, 0.6);
+    text-decoration: none;
+    transition: color 0.3s ease;
+  }
+
+  .nav-links a:hover {
+    color: #D4A853;
+  }
+
+  .nav-cta {
+    padding: 8px 20px;
+    border: 1px solid #D4A853;
+    border-radius: 100px;
+    color: #D4A853 !important;
+    font-weight: 500 !important;
+    transition: background 0.3s ease, color 0.3s ease !important;
+  }
+
+  .nav-cta:hover {
+    background: #D4A853;
+    color: #000 !important;
+  }
+
+  /* Auth nav items */
+  .nav-auth-btn {
+    padding: 8px 20px;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    border-radius: 100px;
+    color: rgba(255, 255, 255, 0.7) !important;
+    font-weight: 500 !important;
+    font-size: 0.8rem !important;
+    transition: background 0.3s ease, color 0.3s ease, border-color 0.3s ease !important;
+    cursor: pointer;
+  }
+
+  .nav-auth-btn:hover {
+    background: rgba(255, 255, 255, 0.08);
+    border-color: rgba(255, 255, 255, 0.4);
+    color: #fff !important;
+  }
+
+  .nav-item-loggedout { display: none; }
+  .nav-item-loggedin { display: flex; }
+
+  body.logged-out .nav-item-loggedout { display: flex; }
+  body.logged-out .nav-item-loggedin { display: none !important; }
+
+  /* User avatar area */
+  .nav-user {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    cursor: pointer;
+    padding: 4px;
+    border-radius: 100px;
+    transition: background 0.3s ease;
+  }
+
+  .nav-user:hover {
+    background: rgba(255, 255, 255, 0.05);
+  }
+
+  .nav-user-avatar {
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, rgba(212, 168, 83, 0.25), rgba(212, 168, 83, 0.1));
+    border: 1.5px solid rgba(212, 168, 83, 0.4);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.7rem;
+    font-weight: 600;
+    color: #D4A853;
+    letter-spacing: 0.02em;
+    flex-shrink: 0;
+  }
+
+  .nav-user-name {
+    font-size: 0.8rem;
+    font-weight: 400;
+    color: rgba(255, 255, 255, 0.8);
+    letter-spacing: 0.02em;
+    white-space: nowrap;
+  }
+
+  .nav-user-arrow {
+    width: 14px;
+    height: 14px;
+    stroke: rgba(255, 255, 255, 0.4);
+    fill: none;
+    stroke-width: 2;
+    transition: transform 0.3s ease;
+  }
+
+  .nav-user.open .nav-user-arrow {
+    transform: rotate(180deg);
+  }
+
+  /* Dropdown */
+  .nav-dropdown {
+    position: absolute;
+    top: calc(100% + 12px);
+    right: 0;
+    min-width: 200px;
+    background: rgba(10, 10, 10, 0.92);
+    backdrop-filter: blur(24px);
+    -webkit-backdrop-filter: blur(24px);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 16px;
+    padding: 8px;
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(-8px);
+    transition: opacity 0.25s ease, visibility 0.25s ease, transform 0.25s ease;
+    box-shadow: 0 12px 40px rgba(0, 0, 0, 0.6);
+  }
+
+  .nav-user.open .nav-dropdown {
+    opacity: 1;
+    visibility: visible;
+    transform: translateY(0);
+  }
+
+  .nav-dropdown-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 12px 16px;
+    font-size: 0.85rem;
+    font-weight: 400;
+    color: rgba(255, 255, 255, 0.7);
+    text-decoration: none;
+    border-radius: 10px;
+    transition: background 0.2s ease, color 0.2s ease;
+    cursor: pointer;
+  }
+
+  .nav-dropdown-item:hover {
+    background: rgba(255, 255, 255, 0.06);
+    color: #fff;
+  }
+
+  .nav-dropdown-item svg {
+    width: 16px;
+    height: 16px;
+    stroke: rgba(255, 255, 255, 0.4);
+    fill: none;
+    stroke-width: 1.5;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    flex-shrink: 0;
+  }
+
+  .nav-dropdown-item:hover svg {
+    stroke: #D4A853;
+  }
+
+  .nav-dropdown-divider {
+    height: 1px;
+    background: rgba(255, 255, 255, 0.06);
+    margin: 6px 8px;
+  }
+
+  .nav-dropdown-item.admin-item {
+    color: #D4A853;
+  }
+
+  .nav-dropdown-item.admin-item:hover {
+    background: rgba(212, 168, 83, 0.08);
+  }
+
+  .nav-dropdown-item.admin-item svg {
+    stroke: #D4A853;
+  }
+
+  .nav-dropdown-item.logout-item {
+    color: rgba(248, 113, 113, 0.7);
+  }
+
+  .nav-dropdown-item.logout-item:hover {
+    color: #f87171;
+    background: rgba(248, 113, 113, 0.08);
+  }
+
+  .nav-dropdown-item.logout-item svg {
+    stroke: rgba(248, 113, 113, 0.5);
+  }
+
+  .nav-dropdown-item.logout-item:hover svg {
+    stroke: #f87171;
+  }
+
+  /* Mobile nav */
+  .nav-hamburger {
+    display: none;
+    flex-direction: column;
+    gap: 5px;
+    cursor: pointer;
+    padding: 4px;
+  }
+
+  .nav-hamburger span {
+    width: 22px;
+    height: 1.5px;
+    background: rgba(255, 255, 255, 0.7);
+    transition: transform 0.3s ease, opacity 0.3s ease;
+  }
+
+  @media (max-width: 768px) {
+    .nav-links {
+      display: none;
+    }
+    .nav-hamburger {
+      display: flex;
+    }
+    .nav-links.mobile-open {
+      display: flex;
+      flex-direction: column;
+      position: absolute;
+      top: 64px;
+      left: 0;
+      width: 100%;
+      background: rgba(0, 0, 0, 0.95);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      padding: 24px;
+      gap: 20px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+    }
+    .nav-links.mobile-open a {
+      font-size: 1rem;
+    }
+    .nav-links.mobile-open .nav-item-loggedin {
+      display: flex !important;
+    }
+    .nav-links.mobile-open .nav-user {
+      width: 100%;
+      padding: 8px 0;
+    }
+    .nav-links.mobile-open .nav-dropdown {
+      position: static;
+      opacity: 1;
+      visibility: visible;
+      transform: none;
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      box-shadow: none;
+      margin-top: 8px;
+      display: none;
+    }
+    .nav-links.mobile-open .nav-user.open .nav-dropdown {
+      display: block;
+    }
+    body.logged-out .nav-links.mobile-open .nav-item-loggedin {
+      display: none !important;
+    }
+  }
+
+  /* ========================================
+     SHARED SECTION STYLES
+     ======================================== */
+
+  .section {
+    position: relative;
+    padding: clamp(80px, 12vh, 140px) clamp(24px, 5vw, 80px);
+  }
+
+  .section-inner {
+    max-width: 1200px;
+    margin: 0 auto;
+  }
+
+  /* Scroll animation */
+  .reveal {
+    opacity: 0;
+    transform: translateY(40px);
+    transition: opacity 0.8s cubic-bezier(0.16, 1, 0.3, 1), transform 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .reveal.visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  .reveal-delay-1 { transition-delay: 0.1s; }
+  .reveal-delay-2 { transition-delay: 0.2s; }
+  .reveal-delay-3 { transition-delay: 0.3s; }
+
+  /* ========================================
+     MISSION / VISION SECTION
+     ======================================== */
+
+  .mission-section {
+    background: #000;
+    border-top: 1px solid rgba(255, 255, 255, 0.04);
+  }
+
+  .mission-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: clamp(40px, 6vw, 100px);
+    align-items: start;
+  }
+
+  .mission-block {
+    padding: clamp(32px, 4vw, 56px);
+    border: 1px solid rgba(255, 255, 255, 0.06);
+    border-radius: 20px;
+    background: rgba(255, 255, 255, 0.02);
+    transition: border-color 0.4s ease, background 0.4s ease;
+  }
+
+  .mission-block:hover {
+    border-color: rgba(212, 168, 83, 0.2);
+    background: rgba(255, 255, 255, 0.03);
+  }
+
+  .mission-label {
+    font-size: 0.7rem;
+    font-weight: 600;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: #D4A853;
+    margin-bottom: 20px;
+  }
+
+  .mission-heading {
+    font-size: clamp(1.8rem, 3.2vw, 2.6rem);
+    font-weight: 300;
+    line-height: 1.4;
+    color: rgba(255, 255, 255, 0.9);
+    margin-bottom: 16px;
+  }
+
+  .mission-desc {
+    font-size: clamp(1rem, 1.3vw, 1.15rem);
+    font-weight: 300;
+    line-height: 1.8;
+    color: rgba(255, 255, 255, 0.5);
+  }
+
+  .mission-divider {
+    width: 40px;
+    height: 1px;
+    background: linear-gradient(90deg, #D4A853, transparent);
+    margin: 20px 0;
+  }
+
+  @media (max-width: 768px) {
+    .mission-grid {
+      grid-template-columns: 1fr;
+      gap: 24px;
+    }
+  }
+
+  /* ========================================
+     SERVICES SECTION
+     ======================================== */
+
+  .services-section {
+    background: linear-gradient(180deg, #000 0%, #0a0a0a 50%, #000 100%);
+  }
+
+  .services-header {
+    text-align: center;
+    margin-bottom: clamp(48px, 6vh, 80px);
+  }
+
+  .services-label {
+    font-size: 0.7rem;
+    font-weight: 600;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: #D4A853;
+    margin-bottom: 16px;
+  }
+
+  .services-title {
+    font-size: clamp(2rem, 4vw, 3rem);
+    font-weight: 200;
+    letter-spacing: 0.04em;
+    color: rgba(255, 255, 255, 0.9);
+  }
+
+  .services-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: clamp(20px, 3vw, 32px);
+  }
+
+  .service-card {
+    position: relative;
+    padding: clamp(32px, 3vw, 48px);
+    border: 1px solid rgba(255, 255, 255, 0.06);
+    border-radius: 20px;
+    background: rgba(255, 255, 255, 0.02);
+    transition: border-color 0.4s ease, transform 0.4s cubic-bezier(0.16, 1, 0.3, 1), background 0.4s ease;
+    overflow: hidden;
+  }
+
+  .service-card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, #D4A853, transparent);
+    opacity: 0;
+    transition: opacity 0.4s ease;
+  }
+
+  .service-card:hover {
+    border-color: rgba(212, 168, 83, 0.2);
+    transform: translateY(-4px);
+    background: rgba(255, 255, 255, 0.03);
+  }
+
+  .service-card:hover::before {
+    opacity: 1;
+  }
+
+  .service-icon {
+    width: 56px;
+    height: 56px;
+    border-radius: 14px;
+    background: rgba(212, 168, 83, 0.08);
+    border: 1px solid rgba(212, 168, 83, 0.15);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 24px;
+  }
+
+  .service-icon svg {
+    width: 26px;
+    height: 26px;
+    stroke: #D4A853;
+    fill: none;
+    stroke-width: 1.5;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .service-name {
+    font-size: clamp(1.2rem, 1.8vw, 1.5rem);
+    font-weight: 400;
+    letter-spacing: 0.02em;
+    color: rgba(255, 255, 255, 0.9);
+    margin-bottom: 12px;
+  }
+
+  .service-desc {
+    font-size: clamp(0.95rem, 1.2vw, 1.05rem);
+    font-weight: 300;
+    line-height: 1.8;
+    color: rgba(255, 255, 255, 0.5);
+  }
+
+  .service-tag {
+    display: inline-block;
+    margin-top: 20px;
+    padding: 6px 14px;
+    font-size: 0.7rem;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    color: #D4A853;
+    border: 1px solid rgba(212, 168, 83, 0.2);
+    border-radius: 100px;
+  }
+
+  .service-btn {
+    display: inline-block;
+    margin-top: 20px;
+    padding: 12px 28px;
+    font-size: 0.9rem;
+    font-weight: 500;
+    letter-spacing: 0.04em;
+    color: #D4A853;
+    border: 1px solid rgba(212, 168, 83, 0.3);
+    border-radius: 100px;
+    text-decoration: none;
+    transition: background 0.3s ease, transform 0.3s ease;
+  }
+
+  .service-btn:hover {
+    background: rgba(212, 168, 83, 0.1);
+    transform: translateY(-1px);
+  }
+
+  .services-all-btn {
+    display: inline-block;
+    padding: 16px 40px;
+    font-size: 1rem;
+    font-weight: 500;
+    letter-spacing: 0.06em;
+    color: #000;
+    background: #D4A853;
+    border-radius: 100px;
+    text-decoration: none;
+    transition: background 0.3s ease, transform 0.3s ease, box-shadow 0.3s ease;
+  }
+
+  .services-all-btn:hover {
+    background: #e0b96a;
+    transform: translateY(-2px);
+    box-shadow: 0 8px 32px rgba(212, 168, 83, 0.3);
+  }
+
+  @media (max-width: 900px) {
+    .services-grid {
+      grid-template-columns: 1fr;
+      gap: 20px;
+    }
+  }
+
+  /* ========================================
+     CTA SECTION
+     ======================================== */
+
+  .cta-section {
+    background: #000;
+    text-align: center;
+    border-top: 1px solid rgba(255, 255, 255, 0.04);
+  }
+
+  .cta-inner {
+    max-width: 700px;
+    margin: 0 auto;
+  }
+
+  .cta-label {
+    font-size: 0.7rem;
+    font-weight: 600;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: #D4A853;
+    margin-bottom: 20px;
+  }
+
+  .cta-heading {
+    font-size: clamp(1.8rem, 4vw, 2.8rem);
+    font-weight: 200;
+    line-height: 1.4;
+    color: rgba(255, 255, 255, 0.9);
+    margin-bottom: 16px;
+  }
+
+  .cta-desc {
+    font-size: clamp(1rem, 1.3vw, 1.15rem);
+    font-weight: 300;
+    line-height: 1.8;
+    color: rgba(255, 255, 255, 0.5);
+    margin-bottom: 40px;
+  }
+
+  .cta-button {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding: 16px 40px;
+    font-size: 1rem;
+    font-weight: 500;
+    letter-spacing: 0.06em;
+    color: #000;
+    background: #D4A853;
+    border: none;
+    border-radius: 100px;
+    cursor: pointer;
+    text-decoration: none;
+    transition: background 0.3s ease, transform 0.3s ease, box-shadow 0.3s ease;
+  }
+
+  .cta-button:hover {
+    background: #e0b96a;
+    transform: translateY(-2px);
+    box-shadow: 0 8px 32px rgba(212, 168, 83, 0.3);
+  }
+
+  .cta-button svg {
+    width: 18px;
+    height: 18px;
+    stroke: #000;
+    fill: none;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .cta-secondary {
+    display: block;
+    margin-top: 16px;
+    font-size: 0.8rem;
+    font-weight: 300;
+    color: rgba(255, 255, 255, 0.3);
+    letter-spacing: 0.05em;
+  }
+
+  /* ========================================
+     CEO SECTION
+     ======================================== */
+
+  .ceo-section {
+    background: linear-gradient(180deg, #000 0%, #080808 50%, #000 100%);
+    border-top: 1px solid rgba(255, 255, 255, 0.04);
+  }
+
+  .ceo-grid {
+    display: grid;
+    grid-template-columns: 1fr 1.4fr;
+    gap: clamp(40px, 6vw, 80px);
+    align-items: center;
+  }
+
+  .ceo-profile {
+    text-align: center;
+  }
+
+  .ceo-avatar {
+    width: clamp(160px, 20vw, 220px);
+    height: clamp(160px, 20vw, 220px);
+    border-radius: 50%;
+    background: linear-gradient(135deg, rgba(212, 168, 83, 0.15), rgba(212, 168, 83, 0.05));
+    border: 1px solid rgba(212, 168, 83, 0.2);
+    margin: 0 auto 24px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: clamp(3rem, 5vw, 4.5rem);
+    color: #D4A853;
+    font-weight: 200;
+  }
+
+  .ceo-name {
+    font-size: clamp(1.4rem, 2vw, 1.8rem);
+    font-weight: 400;
+    color: rgba(255, 255, 255, 0.9);
+    margin-bottom: 6px;
+  }
+
+  .ceo-role {
+    font-size: 0.85rem;
+    font-weight: 300;
+    color: rgba(212, 168, 83, 0.8);
+    letter-spacing: 0.08em;
+  }
+
+  .ceo-info {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+  }
+
+  .ceo-label {
+    font-size: 0.7rem;
+    font-weight: 600;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: #D4A853;
+    margin-bottom: 12px;
+  }
+
+  .ceo-quote {
+    font-size: clamp(1.3rem, 2.5vw, 1.8rem);
+    font-weight: 300;
+    line-height: 1.5;
+    color: rgba(255, 255, 255, 0.85);
+    border-left: 2px solid rgba(212, 168, 83, 0.4);
+    padding-left: 20px;
+  }
+
+  .ceo-bio {
+    font-size: clamp(1rem, 1.2vw, 1.1rem);
+    font-weight: 300;
+    line-height: 1.9;
+    color: rgba(255, 255, 255, 0.5);
+  }
+
+  .ceo-stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+  }
+
+  .ceo-stat {
+    padding: 20px;
+    border: 1px solid rgba(255, 255, 255, 0.06);
+    border-radius: 14px;
+    background: rgba(255, 255, 255, 0.02);
+    text-align: center;
+  }
+
+  .ceo-stat-number {
+    font-size: clamp(1.4rem, 2.5vw, 1.8rem);
+    font-weight: 400;
+    color: #D4A853;
+    margin-bottom: 4px;
+  }
+
+  .ceo-stat-label {
+    font-size: 0.8rem;
+    font-weight: 300;
+    color: rgba(255, 255, 255, 0.4);
+  }
+
+  .ceo-books {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+
+  .ceo-book-tag {
+    padding: 8px 16px;
+    font-size: 0.85rem;
+    font-weight: 400;
+    color: rgba(255, 255, 255, 0.6);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 100px;
+    background: rgba(255, 255, 255, 0.02);
+  }
+
+  @media (max-width: 768px) {
+    .ceo-grid {
+      grid-template-columns: 1fr;
+      gap: 40px;
+    }
+    .ceo-stats {
+      grid-template-columns: repeat(3, 1fr);
+    }
+  }
+
+  @media (max-width: 480px) {
+    .ceo-stats {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  /* ========================================
+     FOOTER
+     ======================================== */
+
+  .site-footer {
+    padding: 40px clamp(24px, 5vw, 80px);
+    border-top: 1px solid rgba(255, 255, 255, 0.06);
+    background: #000;
+  }
+
+  .footer-inner {
+    max-width: 1200px;
+    margin: 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 16px;
+  }
+
+  .footer-copy {
+    font-size: 0.75rem;
+    font-weight: 300;
+    color: rgba(255, 255, 255, 0.3);
+    letter-spacing: 0.04em;
+  }
+
+  .footer-links {
+    display: flex;
+    gap: 24px;
+    list-style: none;
+  }
+
+  .footer-links a {
+    font-size: 0.75rem;
+    font-weight: 400;
+    color: rgba(255, 255, 255, 0.3);
+    text-decoration: none;
+    transition: color 0.3s ease;
+    letter-spacing: 0.04em;
+  }
+
+  .footer-links a:hover {
+    color: #D4A853;
+  }
+
+  @media (max-width: 600px) {
+    .footer-inner {
+      flex-direction: column;
+      text-align: center;
+    }
+  }
+</style>
+</head>
+<body>
+
+<!-- ========================================
+     NAVIGATION BAR
+     ======================================== -->
+<nav class="site-nav" id="siteNav">
+  <a href="#" class="nav-logo">M<span class="accent">agent</span></a>
+  <ul class="nav-links" id="navLinks">
+    <li><a href="#mission">미션</a></li>
+    <li><a href="#services">서비스</a></li>
+    <li><a href="products/index.html">상품</a></li>
+    <li><a href="#ceo">대표 소개</a></li>
+
+    <!-- Logged-out: login/signup button -->
+    <li class="nav-item-loggedout"><a href="auth/index.html" class="nav-auth-btn" id="navLoginBtn">로그인/회원가입</a></li>
+
+    <!-- Logged-in: mypage link + user dropdown -->
+    <li class="nav-item-loggedin"><a href="mypage/index.html">마이페이지</a></li>
+    <li class="nav-item-loggedin" style="align-items:center;">
+      <div class="nav-user" id="navUser">
+        <div class="nav-user-avatar">MJ</div>
+        <span class="nav-user-name">김진수</span>
+        <svg class="nav-user-arrow" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9" stroke-linecap="round" stroke-linejoin="round"></polyline></svg>
+        <div class="nav-dropdown" id="navDropdown">
+          <a href="mypage/profile.html" class="nav-dropdown-item">
+            <svg viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+            내 정보
+          </a>
+          <a href="mypage/index.html" class="nav-dropdown-item">
+            <svg viewBox="0 0 24 24"><rect x="1" y="3" width="15" height="13" rx="2"/><path d="M16 8h4a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-4"/></svg>
+            주문내역
+          </a>
+          <a href="mypage/index.html" class="nav-dropdown-item">
+            <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+            설정
+          </a>
+          <div class="nav-dropdown-divider"></div>
+          <a href="admin/index.html" class="nav-dropdown-item admin-item">
+            <svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+            관리자 대시보드
+          </a>
+          <div class="nav-dropdown-divider"></div>
+          <a href="#" class="nav-dropdown-item logout-item" id="navLogoutBtn">
+            <svg viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+            로그아웃
+          </a>
+        </div>
+      </div>
+    </li>
+
+    <li><a href="#contact" class="nav-cta">상담 신청</a></li>
+  </ul>
+  <div class="nav-hamburger" id="navHamburger" aria-label="메뉴 열기" role="button" tabindex="0">
+    <span></span>
+    <span></span>
+    <span></span>
+  </div>
+</nav>
+
+<!-- ========================================
+     HERO SECTION - PRESERVED AS-IS
+     ======================================== -->
+<div class="hero">
+  <video id="bgVideo" muted playsinline preload="auto">
+    <source src="420160834_250515_oOi5o5jFM0GWS6N9ILtG.mp4" type="video/mp4">
+  </video>
+  <div class="gradient-overlay"></div>
+  <div class="content">
+    <h1 class="title">여행하듯, AI를 즐기다</h1>
+    <p class="subtitle">낯선 곳도 가이드와 함께라면 설레이듯이</p>
+  </div>
+  <div class="hero-scroll-indicator">
+    <span>Scroll</span>
+    <svg viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"></polyline></svg>
+  </div>
+</div>
+
+<div class="webcam-container" id="webcamContainer">
+  <video id="webcam" autoplay playsinline></video>
+</div>
+
+<div class="status-badge" id="statusBadge">
+  <span class="status-dot" id="statusDot"></span>
+  <span id="statusText">No hand</span>
+</div>
+
+<!-- Hand tracking overlay (hidden by default, shown via webcam button) -->
+<div class="start-overlay hidden" id="startOverlay">
+  <div class="loading-spinner" id="loadingSpinner"></div>
+  <p class="progress-label" id="progressLabel">Initializing hand detection...</p>
+</div>
+
+<!-- ========================================
+     MISSION / VISION SECTION
+     ======================================== -->
+<section class="section mission-section" id="mission">
+  <div class="section-inner">
+    <div class="mission-grid">
+      <div class="mission-block reveal">
+        <p class="mission-label">Mission</p>
+        <div class="mission-divider"></div>
+        <h2 class="mission-heading">당신에게 맞는 AI만<br>골라 드립니다</h2>
+        <p class="mission-desc">
+          수백 가지 AI 도구, 다 알 필요 없습니다.<br>
+          당신의 경험과 업종에 딱 맞는 것만 골라,<br>
+          바로 쓸 수 있도록 쉽게 안내해드립니다.<br>
+          디지털이 낯설어도 걱정 마세요. 우리가 옆에 있습니다.
+        </p>
+      </div>
+      <div class="mission-block reveal reveal-delay-2">
+        <p class="mission-label">Vision</p>
+        <div class="mission-divider"></div>
+        <h2 class="mission-heading">경험 + AI =<br>제2의 수익</h2>
+        <p class="mission-desc">
+          30년 경력은 사라지지 않습니다.<br>
+          거기에 AI를 더하면, 1인 창업도 콘텐츠 수익화도 가능해집니다.<br>
+          배우는 데서 끝나지 않습니다.<br>
+          실제 수익이 나는 구조를 함께 만들어드립니다.
+        </p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ========================================
+     SERVICES SECTION
+     ======================================== -->
+<section class="section services-section" id="services">
+  <div class="section-inner">
+    <div class="services-header reveal">
+      <p class="services-label">Services</p>
+      <h2 class="services-title">무엇을 도와드릴까요</h2>
+    </div>
+    <div class="services-grid">
+      <!-- 1:1 코칭 -->
+      <div class="service-card reveal reveal-delay-1">
+        <div class="service-icon">
+          <svg viewBox="0 0 24 24">
+            <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+            <circle cx="12" cy="7" r="4"/>
+          </svg>
+        </div>
+        <h3 class="service-name">1:1 코칭</h3>
+        <p class="service-desc">
+          당신의 경력, 관심 분야, 창업 목표에 맞춘 완전 맞춤형 AI 전략을 설계합니다.
+          컴퓨터가 서툴러도 괜찮습니다. 눈높이에 맞춰 하나하나 함께 진행하며,
+          바로 실행할 수 있는 구체적인 계획을 만들어드립니다.
+        </p>
+        <span class="service-tag">Personalized</span>
+        <a href="products/index.html" class="service-btn">자세히 보기</a>
+      </div>
+
+      <!-- 그룹 강의 -->
+      <div class="service-card reveal reveal-delay-2">
+        <div class="service-icon">
+          <svg viewBox="0 0 24 24">
+            <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
+            <circle cx="9" cy="7" r="4"/>
+            <path d="M23 21v-2a4 4 0 0 0-3-3.87"/>
+            <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+          </svg>
+        </div>
+        <h3 class="service-name">그룹 강의</h3>
+        <p class="service-desc">
+          같은 목표를 가진 동기들과 함께 배우는 소규모 그룹 강의입니다.
+          혼자 배우면 막막하지만, 함께하면 훨씬 쉽습니다.
+          실습 중심의 커리큘럼으로 수업이 끝나면 바로 써먹을 수 있습니다.
+        </p>
+        <span class="service-tag">Collaborative</span>
+        <a href="products/index.html" class="service-btn">자세히 보기</a>
+      </div>
+
+      <!-- 출간작가지도 -->
+      <div class="service-card reveal reveal-delay-3">
+        <div class="service-icon">
+          <svg viewBox="0 0 24 24">
+            <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/>
+            <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/>
+          </svg>
+        </div>
+        <h3 class="service-name">출간작가지도</h3>
+        <p class="service-desc">
+          살아온 이야기, 전문 지식을 AI와 함께 책으로 만들어보세요.
+          아이디어 정리부터 원고 작성, 편집, 출판까지
+          전 과정을 차근차근 안내해드립니다.
+          인생 경험이 곧 최고의 콘텐츠입니다.
+        </p>
+        <span class="service-tag">Publishing</span>
+        <a href="products/index.html" class="service-btn">자세히 보기</a>
+      </div>
+    </div>
+    <div class="services-cta reveal" style="text-align:center; margin-top:clamp(40px,6vh,64px);">
+      <a href="products/index.html" class="services-all-btn">전체 상품 보기 →</a>
+    </div>
+  </div>
+</section>
+
+<!-- ========================================
+     CEO SECTION
+     ======================================== -->
+<section class="section ceo-section" id="ceo">
+  <div class="section-inner">
+    <div class="ceo-grid">
+      <div class="ceo-profile reveal">
+        <div class="ceo-avatar">May</div>
+        <h3 class="ceo-name">김진수</h3>
+        <p class="ceo-role">Magent 대표 · AI 비즈니스 코치</p>
+      </div>
+      <div class="ceo-info">
+        <div class="reveal">
+          <p class="ceo-label">About</p>
+          <p class="ceo-quote">
+            "AI는 기술이 아니라,<br>당신의 경험을 수익으로 바꾸는 도구입니다."
+          </p>
+        </div>
+        <div class="reveal reveal-delay-1">
+          <p class="ceo-bio">
+            GEO마케팅연구원 부원장이자 AICLab 연구소장으로,
+            기업과 개인이 AI를 실제 비즈니스에 활용할 수 있도록
+            실무형 교육을 설계하고 있습니다.
+            500회 이상의 강의 현장에서 직접 검증한 방법만 알려드립니다.
+          </p>
+        </div>
+        <div class="ceo-stats reveal reveal-delay-2">
+          <div class="ceo-stat">
+            <p class="ceo-stat-number">500+</p>
+            <p class="ceo-stat-label">누적 강의</p>
+          </div>
+          <div class="ceo-stat">
+            <p class="ceo-stat-number">2,000+</p>
+            <p class="ceo-stat-label">교육생</p>
+          </div>
+          <div class="ceo-stat">
+            <p class="ceo-stat-number">87명</p>
+            <p class="ceo-stat-label">공저 작가 배출</p>
+          </div>
+        </div>
+        <div class="reveal reveal-delay-3">
+          <p class="ceo-label">저서</p>
+          <div class="ceo-books">
+            <span class="ceo-book-tag">이것이 GEO마케팅이다</span>
+            <span class="ceo-book-tag">쉼의 온도</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ========================================
+     CTA SECTION
+     ======================================== -->
+<section class="section cta-section" id="contact">
+  <div class="section-inner">
+    <div class="cta-inner reveal">
+      <p class="cta-label">Get Started</p>
+      <h2 class="cta-heading">늦지 않았습니다.<br>지금이 가장 빠른 시작입니다.</h2>
+      <p class="cta-desc">
+        어디서부터 시작해야 할지 모르겠다면, 부담 없이 상담을 신청해주세요.
+        경력과 경험에 AI를 더해 제2의 인생을 설계하는 첫걸음,
+        함께 만들어가겠습니다.
+      </p>
+      <a href="mailto:contact@aicuration.kr" class="cta-button">
+        상담 신청하기
+        <svg viewBox="0 0 24 24"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+      </a>
+      <span class="cta-secondary">무료 첫 상담 / 24시간 내 회신</span>
+    </div>
+  </div>
+</section>
+
+<!-- ========================================
+     FOOTER
+     ======================================== -->
+<footer class="site-footer">
+  <div class="footer-inner">
+    <p class="footer-copy">&copy; 2026 Magent. All rights reserved.</p>
+    <ul class="footer-links">
+      <li><a href="#mission">미션</a></li>
+      <li><a href="#services">서비스</a></li>
+      <li><a href="#contact">상담</a></li>
+    </ul>
+  </div>
+</footer>
+
+<!-- ========================================
+     FIREBASE
+     ======================================== -->
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore-compat.js"></script>
+<script src="js/firebase-init.js"></script>
+<script src="js/auth.js"></script>
+<script src="js/db.js"></script>
+<script src="js/firebase-ui.js"></script>
+
+<!-- ========================================
+     SCRIPTS
+     ======================================== -->
+<script src="https://cdn.jsdelivr.net/npm/@mediapipe/hands@0.4.1675469240/hands.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@mediapipe/camera_utils@0.3.1675466862/camera_utils.min.js"></script>
+<script>
+/* ========================================
+   HERO HAND TRACKING - PRESERVED AS-IS
+   ======================================== */
+(function () {
+  const bgVideo = document.getElementById('bgVideo');
+  const webcamEl = document.getElementById('webcam');
+  const webcamContainer = document.getElementById('webcamContainer');
+  const statusBadge = document.getElementById('statusBadge');
+  const statusDot = document.getElementById('statusDot');
+  const statusText = document.getElementById('statusText');
+  const startOverlay = document.getElementById('startOverlay');
+  const startIcon = document.getElementById('startIcon');
+  const startLabel = document.getElementById('startLabel');
+  const startSubLabel = document.getElementById('startSubLabel');
+  const loadingSpinner = document.getElementById('loadingSpinner');
+  const progressLabel = document.getElementById('progressLabel');
+
+  // State
+  const BUFFER_SIZE = 5;
+  const stateBuffer = [];
+  let currentHandState = 'none'; // 'open' | 'closed' | 'none'
+  let animFrameId = null;
+  let videoReady = false;
+
+  // Ensure video is loaded - auto start, no overlay needed
+  bgVideo.addEventListener('loadedmetadata', () => {
+    videoReady = true;
+    bgVideo.currentTime = 0;
+    // Start scrub loop immediately
+    animFrameId = requestAnimationFrame(scrubLoop);
+  });
+
+  // Finger openness detection
+  function countOpenFingers(landmarks) {
+    // Fingertip indices and corresponding MCP joint indices
+    const tips = [8, 12, 16, 20];
+    const mcps = [5, 9, 13, 17];
+    let openCount = 0;
+
+    for (let i = 0; i < tips.length; i++) {
+      const tip = landmarks[tips[i]];
+      const mcp = landmarks[mcps[i]];
+      // Compute Euclidean distance in 2D (x, y normalized 0-1)
+      const dx = tip.x - mcp.x;
+      const dy = tip.y - mcp.y;
+      const dist = Math.sqrt(dx * dx + dy * dy);
+      // Threshold: if tip is far enough from MCP, finger is open
+      if (dist > 0.09) {
+        openCount++;
+      }
+    }
+
+    // Also check thumb: compare landmark 4 (thumb tip) to landmark 2 (thumb MCP)
+    const thumbTip = landmarks[4];
+    const thumbMcp = landmarks[2];
+    const thumbDist = Math.sqrt(
+      (thumbTip.x - thumbMcp.x) ** 2 + (thumbTip.y - thumbMcp.y) ** 2
+    );
+    if (thumbDist > 0.08) {
+      openCount++;
+    }
+
+    return openCount;
+  }
+
+  function determineState(landmarks) {
+    if (!landmarks) return 'none';
+    const openFingers = countOpenFingers(landmarks);
+    return openFingers >= 3 ? 'open' : 'closed';
+  }
+
+  function pushState(state) {
+    stateBuffer.push(state);
+    if (stateBuffer.length > BUFFER_SIZE) {
+      stateBuffer.shift();
+    }
+  }
+
+  function getSmoothedState() {
+    if (stateBuffer.length === 0) return 'none';
+    const counts = { open: 0, closed: 0, none: 0 };
+    for (const s of stateBuffer) {
+      counts[s]++;
+    }
+    // Majority vote
+    if (counts.open >= counts.closed && counts.open >= counts.none) return 'open';
+    if (counts.closed >= counts.open && counts.closed >= counts.none) return 'closed';
+    return 'none';
+  }
+
+  function updateStatusUI(state) {
+    statusDot.className = 'status-dot ' + state;
+    switch (state) {
+      case 'open':
+        statusText.textContent = 'Unpacking ✈️';
+        break;
+      case 'closed':
+        statusText.textContent = 'Packing 🧳';
+        break;
+      default:
+        statusText.textContent = 'Show your hand';
+    }
+  }
+
+  // Video scrubbing via requestAnimationFrame
+  const STEP = 0.033; // ~30fps step
+
+  function scrubLoop() {
+    if (!videoReady) {
+      animFrameId = requestAnimationFrame(scrubLoop);
+      return;
+    }
+
+    const duration = bgVideo.duration;
+    if (!duration || isNaN(duration)) {
+      animFrameId = requestAnimationFrame(scrubLoop);
+      return;
+    }
+
+    if (currentHandState === 'open') {
+      bgVideo.currentTime = Math.min(bgVideo.currentTime + STEP, duration);
+    } else if (currentHandState === 'closed') {
+      bgVideo.currentTime = Math.max(bgVideo.currentTime - STEP, 0);
+    }
+    // 'none' -> do nothing (pause)
+
+    animFrameId = requestAnimationFrame(scrubLoop);
+  }
+
+  // Scroll-position-based video scrubbing
+  // Video progress maps to page scroll: top=0%, past hero=100%
+  const heroEl = document.querySelector('.hero');
+
+  function updateVideoByScroll() {
+    if (!videoReady) return;
+    const duration = bgVideo.duration;
+    if (!duration || isNaN(duration)) return;
+
+    const scrollY = window.scrollY || window.pageYOffset;
+    const heroHeight = heroEl.offsetHeight;
+
+    // Map scroll 0 ~ heroHeight to video 0 ~ duration
+    const progress = Math.max(0, Math.min(scrollY / heroHeight, 1));
+    bgVideo.currentTime = progress * duration;
+  }
+
+  window.addEventListener('scroll', updateVideoByScroll, { passive: true });
+  // Also run once on load
+  window.addEventListener('load', updateVideoByScroll);
+
+  // MediaPipe Hands setup
+  function initHandTracking(stream) {
+    webcamEl.srcObject = stream;
+
+    const hands = new Hands({
+      locateFile: (file) =>
+        `https://cdn.jsdelivr.net/npm/@mediapipe/hands@0.4.1675469240/${file}`,
+    });
+
+    hands.setOptions({
+      maxNumHands: 1,
+      modelComplexity: 1,
+      minDetectionConfidence: 0.6,
+      minTrackingConfidence: 0.5,
+    });
+
+    hands.onResults((results) => {
+      if (results.multiHandLandmarks && results.multiHandLandmarks.length > 0) {
+        const landmarks = results.multiHandLandmarks[0];
+        const state = determineState(landmarks);
+        pushState(state);
+      } else {
+        pushState('none');
+      }
+
+      const smoothed = getSmoothedState();
+      if (smoothed !== currentHandState) {
+        currentHandState = smoothed;
+        updateStatusUI(currentHandState);
+      }
+    });
+
+    const camera = new Camera(webcamEl, {
+      onFrame: async () => {
+        await hands.send({ image: webcamEl });
+      },
+      width: 320,
+      height: 240,
+    });
+
+    camera.start().then(() => {
+      // Hide overlay, show UI
+      startOverlay.classList.add('hidden');
+      webcamContainer.classList.add('visible');
+      statusBadge.classList.add('visible');
+      // Start scrub loop
+      animFrameId = requestAnimationFrame(scrubLoop);
+    });
+  }
+
+  // Optional: enable hand tracking by clicking webcam container area
+  // Camera is no longer required on page load
+  webcamContainer.addEventListener('click', async () => {
+    if (webcamContainer.classList.contains('visible')) return; // already active
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({
+        video: { width: 320, height: 240, facingMode: 'user' },
+        audio: false,
+      });
+      initHandTracking(stream);
+    } catch (err) {
+      console.error('Camera error:', err);
+    }
+  });
+})();
+
+/* ========================================
+   NAVIGATION - SHOW ON SCROLL
+   ======================================== */
+(function () {
+  const nav = document.getElementById('siteNav');
+  const hero = document.querySelector('.hero');
+  let heroHeight = hero.offsetHeight;
+
+  window.addEventListener('resize', () => {
+    heroHeight = hero.offsetHeight;
+  });
+
+  window.addEventListener('scroll', () => {
+    if (window.scrollY > heroHeight * 0.7) {
+      nav.classList.add('visible');
+    } else {
+      nav.classList.remove('visible');
+    }
+  }, { passive: true });
+
+  // Mobile hamburger
+  const hamburger = document.getElementById('navHamburger');
+  const navLinks = document.getElementById('navLinks');
+
+  hamburger.addEventListener('click', () => {
+    navLinks.classList.toggle('mobile-open');
+  });
+
+  hamburger.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault();
+      navLinks.classList.toggle('mobile-open');
+    }
+  });
+
+  // Close mobile nav on link click
+  navLinks.querySelectorAll('a').forEach(link => {
+    link.addEventListener('click', () => {
+      navLinks.classList.remove('mobile-open');
+    });
+  });
+})();
+
+/* ========================================
+   AUTH STATE & USER DROPDOWN
+   ======================================== */
+(function () {
+  // Default to logged-in for demo
+  var isLoggedIn = true;
+
+  function applyAuthState() {
+    if (isLoggedIn) {
+      document.body.classList.remove('logged-out');
+    } else {
+      document.body.classList.add('logged-out');
+    }
+  }
+
+  applyAuthState();
+
+  // User dropdown toggle
+  var navUser = document.getElementById('navUser');
+  var navDropdown = document.getElementById('navDropdown');
+
+  if (navUser) {
+    navUser.addEventListener('click', function (e) {
+      // Don't toggle if clicking a link inside dropdown
+      if (e.target.closest('.nav-dropdown-item')) return;
+      e.stopPropagation();
+      navUser.classList.toggle('open');
+    });
+  }
+
+  // Close dropdown on outside click
+  document.addEventListener('click', function (e) {
+    if (navUser && !navUser.contains(e.target)) {
+      navUser.classList.remove('open');
+    }
+  });
+
+  // Login button - navigate to auth page
+  var loginBtn = document.getElementById('navLoginBtn');
+  if (loginBtn) {
+    loginBtn.addEventListener('click', function (e) {
+      // Allow default navigation to auth/index.html
+    });
+  }
+
+  // Logout button - Firebase signOut
+  var logoutBtn = document.getElementById('navLogoutBtn');
+  if (logoutBtn) {
+    logoutBtn.addEventListener('click', function (e) {
+      e.preventDefault();
+      if (typeof signOut === 'function') {
+        signOut();
+      } else {
+        isLoggedIn = false;
+        applyAuthState();
+      }
+      navUser.classList.remove('open');
+    });
+  }
+})();
+
+/* ========================================
+   SCROLL REVEAL ANIMATIONS
+   ======================================== */
+(function () {
+  const reveals = document.querySelectorAll('.reveal');
+
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('visible');
+      }
+    });
+  }, {
+    threshold: 0.15,
+    rootMargin: '0px 0px -40px 0px'
+  });
+
+  reveals.forEach(el => observer.observe(el));
+})();
+</script>
+</body>
+</html>

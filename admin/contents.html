@@ -1,0 +1,1723 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>콘텐츠 관리 - Magent Admin</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@200;300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+  }
+
+  html {
+    scroll-behavior: smooth;
+  }
+
+  html, body {
+    width: 100%;
+    min-height: 100vh;
+    background: #000;
+    font-family: 'Noto Sans KR', 'Helvetica Neue', Helvetica, Arial, sans-serif;
+    color: #fff;
+  }
+
+  /* ========================================
+     NAVIGATION BAR
+     ======================================== */
+
+  .site-nav {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    z-index: 50;
+    padding: 0 clamp(24px, 5vw, 80px);
+    height: 64px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: rgba(0, 0, 0, 0.8);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+  }
+
+  .nav-left {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+
+  .nav-logo {
+    font-size: 1.1rem;
+    font-weight: 300;
+    letter-spacing: 0.12em;
+    color: rgba(255, 255, 255, 0.85);
+    text-decoration: none;
+    text-transform: uppercase;
+  }
+
+  .nav-logo .accent {
+    color: #D4A853;
+  }
+
+  .nav-admin-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 4px 12px;
+    font-size: 0.65rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: #D4A853;
+    background: rgba(212, 168, 83, 0.1);
+    border: 1px solid rgba(212, 168, 83, 0.2);
+    border-radius: 100px;
+  }
+
+  .nav-right {
+    display: flex;
+    align-items: center;
+    gap: 24px;
+  }
+
+  .nav-links {
+    display: flex;
+    align-items: center;
+    gap: 32px;
+    list-style: none;
+  }
+
+  .nav-links a {
+    font-size: 0.8rem;
+    font-weight: 400;
+    letter-spacing: 0.08em;
+    color: rgba(255, 255, 255, 0.6);
+    text-decoration: none;
+    transition: color 0.3s ease;
+  }
+
+  .nav-links a:hover {
+    color: #D4A853;
+  }
+
+  .nav-user {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    cursor: pointer;
+    padding: 4px;
+    border-radius: 100px;
+    transition: background 0.3s ease;
+  }
+
+  .nav-user:hover {
+    background: rgba(255, 255, 255, 0.05);
+  }
+
+  .nav-user-avatar {
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, rgba(212, 168, 83, 0.25), rgba(212, 168, 83, 0.1));
+    border: 1.5px solid rgba(212, 168, 83, 0.4);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.7rem;
+    font-weight: 600;
+    color: #D4A853;
+    letter-spacing: 0.02em;
+    flex-shrink: 0;
+  }
+
+  .nav-user-name {
+    font-size: 0.8rem;
+    font-weight: 400;
+    color: rgba(255, 255, 255, 0.8);
+    letter-spacing: 0.02em;
+    white-space: nowrap;
+  }
+
+  .nav-hamburger {
+    display: none;
+    flex-direction: column;
+    gap: 5px;
+    cursor: pointer;
+    padding: 4px;
+  }
+
+  .nav-hamburger span {
+    width: 22px;
+    height: 1.5px;
+    background: rgba(255, 255, 255, 0.7);
+    transition: transform 0.3s ease, opacity 0.3s ease;
+  }
+
+  @media (max-width: 768px) {
+    .nav-links {
+      display: none;
+    }
+    .nav-hamburger {
+      display: flex;
+    }
+    .nav-user-name {
+      display: none;
+    }
+  }
+
+  /* ========================================
+     PAGE LAYOUT
+     ======================================== */
+
+  .page-wrapper {
+    display: flex;
+    min-height: 100vh;
+    padding-top: 64px;
+  }
+
+  /* ========================================
+     SIDEBAR
+     ======================================== */
+
+  .sidebar {
+    width: 260px;
+    min-height: calc(100vh - 64px);
+    background: rgba(255, 255, 255, 0.01);
+    border-right: 1px solid rgba(255, 255, 255, 0.06);
+    padding: 32px 16px;
+    position: sticky;
+    top: 64px;
+    flex-shrink: 0;
+  }
+
+  .sidebar-title {
+    font-size: 0.7rem;
+    font-weight: 600;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: #D4A853;
+    padding: 0 12px;
+    margin-bottom: 20px;
+  }
+
+  .sidebar-menu {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .sidebar-menu a {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 14px 16px;
+    font-size: 0.9rem;
+    font-weight: 400;
+    color: rgba(255, 255, 255, 0.5);
+    text-decoration: none;
+    border-radius: 12px;
+    transition: background 0.2s ease, color 0.2s ease, border-left-color 0.2s ease;
+    min-height: 48px;
+    border-left: 3px solid transparent;
+  }
+
+  .sidebar-menu a:hover {
+    background: rgba(255, 255, 255, 0.04);
+    color: rgba(255, 255, 255, 0.8);
+  }
+
+  .sidebar-menu a.active {
+    background: rgba(212, 168, 83, 0.08);
+    color: #D4A853;
+    font-weight: 500;
+    border-left-color: #D4A853;
+  }
+
+  .sidebar-menu a svg {
+    width: 18px;
+    height: 18px;
+    stroke: currentColor;
+    fill: none;
+    stroke-width: 1.5;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    flex-shrink: 0;
+  }
+
+  .sidebar-divider {
+    height: 1px;
+    background: rgba(255, 255, 255, 0.06);
+    margin: 12px 8px;
+  }
+
+  .sidebar-menu a.back-link {
+    color: rgba(255, 255, 255, 0.3);
+    font-size: 0.85rem;
+  }
+
+  .sidebar-menu a.back-link:hover {
+    color: rgba(255, 255, 255, 0.6);
+  }
+
+  /* ========================================
+     MAIN CONTENT
+     ======================================== */
+
+  .main-content {
+    flex: 1;
+    padding: clamp(24px, 4vw, 48px);
+    max-width: 1100px;
+  }
+
+  .page-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 8px;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+
+  .page-title {
+    font-size: clamp(1.6rem, 3vw, 2.2rem);
+    font-weight: 300;
+    color: rgba(255, 255, 255, 0.9);
+  }
+
+  .page-subtitle {
+    font-size: 0.9rem;
+    font-weight: 300;
+    color: rgba(255, 255, 255, 0.4);
+    margin-bottom: clamp(24px, 4vw, 40px);
+  }
+
+  .btn-gold {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 24px;
+    font-size: 0.85rem;
+    font-weight: 500;
+    color: #000;
+    background: linear-gradient(135deg, #D4A853, #c49a48);
+    border: none;
+    border-radius: 12px;
+    cursor: pointer;
+    transition: opacity 0.3s ease, transform 0.2s ease;
+    text-decoration: none;
+    white-space: nowrap;
+  }
+
+  .btn-gold:hover {
+    opacity: 0.9;
+    transform: translateY(-1px);
+  }
+
+  .btn-gold svg {
+    width: 16px;
+    height: 16px;
+    stroke: #000;
+    fill: none;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  /* Mobile tabs */
+  .mobile-tabs {
+    display: none;
+  }
+
+  /* ========================================
+     CONTENT TABS
+     ======================================== */
+
+  .content-tabs {
+    display: flex;
+    gap: 0;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+    margin-bottom: 24px;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+  }
+
+  .content-tabs::-webkit-scrollbar {
+    display: none;
+  }
+
+  .content-tab {
+    padding: 14px 24px;
+    font-size: 0.88rem;
+    font-weight: 400;
+    color: rgba(255, 255, 255, 0.45);
+    background: none;
+    border: none;
+    border-bottom: 2px solid transparent;
+    cursor: pointer;
+    transition: color 0.2s ease, border-color 0.2s ease;
+    white-space: nowrap;
+    font-family: inherit;
+  }
+
+  .content-tab:hover {
+    color: rgba(255, 255, 255, 0.7);
+  }
+
+  .content-tab.active {
+    color: #D4A853;
+    border-bottom-color: #D4A853;
+    font-weight: 500;
+  }
+
+  .tab-panel {
+    display: none;
+  }
+
+  .tab-panel.active {
+    display: block;
+  }
+
+  /* ========================================
+     CARD SECTION
+     ======================================== */
+
+  .card-section {
+    padding: clamp(24px, 3vw, 36px);
+    border: 1px solid rgba(255, 255, 255, 0.06);
+    border-radius: 20px;
+    background: rgba(255, 255, 255, 0.02);
+    margin-bottom: clamp(20px, 3vw, 32px);
+  }
+
+  /* ========================================
+     DATA TABLE
+     ======================================== */
+
+  .data-table {
+    width: 100%;
+    border-collapse: collapse;
+  }
+
+  .data-table thead th {
+    font-size: 0.7rem;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: rgba(255, 255, 255, 0.35);
+    padding: 0 12px 14px 12px;
+    text-align: left;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+  }
+
+  .data-table tbody td {
+    font-size: 0.85rem;
+    font-weight: 400;
+    color: rgba(255, 255, 255, 0.7);
+    padding: 14px 12px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+    white-space: nowrap;
+  }
+
+  .data-table tbody tr:last-child td {
+    border-bottom: none;
+  }
+
+  .data-table tbody tr {
+    transition: background 0.2s ease;
+  }
+
+  .data-table tbody tr:hover {
+    background: rgba(255, 255, 255, 0.02);
+  }
+
+  .td-title {
+    max-width: 260px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    color: rgba(255, 255, 255, 0.85) !important;
+    font-weight: 500 !important;
+  }
+
+  .td-content {
+    max-width: 240px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  /* Status badges */
+  .status-badge {
+    display: inline-flex;
+    padding: 3px 10px;
+    font-size: 0.7rem;
+    font-weight: 500;
+    letter-spacing: 0.04em;
+    border-radius: 100px;
+    white-space: nowrap;
+  }
+
+  .status-badge.active {
+    color: #4ade80;
+    background: rgba(74, 222, 128, 0.1);
+    border: 1px solid rgba(74, 222, 128, 0.15);
+  }
+
+  .status-badge.ended {
+    color: rgba(255, 255, 255, 0.4);
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+  }
+
+  .status-badge.draft {
+    color: #facc15;
+    background: rgba(250, 204, 21, 0.1);
+    border: 1px solid rgba(250, 204, 21, 0.15);
+  }
+
+  .status-badge.approved {
+    color: #4ade80;
+    background: rgba(74, 222, 128, 0.1);
+    border: 1px solid rgba(74, 222, 128, 0.15);
+  }
+
+  .status-badge.pending {
+    color: #facc15;
+    background: rgba(250, 204, 21, 0.1);
+    border: 1px solid rgba(250, 204, 21, 0.15);
+  }
+
+  .status-badge.hidden {
+    color: rgba(255, 255, 255, 0.4);
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+  }
+
+  /* Action buttons */
+  .action-btns {
+    display: flex;
+    gap: 8px;
+  }
+
+  .btn-sm {
+    padding: 4px 12px;
+    font-size: 0.72rem;
+    font-weight: 500;
+    border-radius: 8px;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    background: rgba(255, 255, 255, 0.04);
+    color: rgba(255, 255, 255, 0.6);
+    cursor: pointer;
+    transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+    font-family: inherit;
+    white-space: nowrap;
+  }
+
+  .btn-sm:hover {
+    background: rgba(255, 255, 255, 0.08);
+    color: rgba(255, 255, 255, 0.9);
+    border-color: rgba(255, 255, 255, 0.15);
+  }
+
+  .btn-sm.danger:hover {
+    background: rgba(248, 113, 113, 0.1);
+    color: #f87171;
+    border-color: rgba(248, 113, 113, 0.2);
+  }
+
+  .btn-sm.approve:hover {
+    background: rgba(74, 222, 128, 0.1);
+    color: #4ade80;
+    border-color: rgba(74, 222, 128, 0.2);
+  }
+
+  /* Stars */
+  .stars {
+    color: #D4A853;
+    font-size: 0.85rem;
+    letter-spacing: 2px;
+  }
+
+  .stars .empty {
+    color: rgba(255, 255, 255, 0.15);
+  }
+
+  /* Category badge */
+  .cat-badge {
+    display: inline-flex;
+    padding: 3px 10px;
+    font-size: 0.7rem;
+    font-weight: 500;
+    border-radius: 100px;
+    color: #D4A853;
+    background: rgba(212, 168, 83, 0.1);
+    border: 1px solid rgba(212, 168, 83, 0.15);
+    letter-spacing: 0.02em;
+  }
+
+  /* ========================================
+     BANNER GRID
+     ======================================== */
+
+  .banner-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 20px;
+  }
+
+  .banner-card {
+    border: 1px solid rgba(255, 255, 255, 0.06);
+    border-radius: 16px;
+    background: rgba(255, 255, 255, 0.02);
+    overflow: hidden;
+    transition: border-color 0.3s ease;
+  }
+
+  .banner-card:hover {
+    border-color: rgba(212, 168, 83, 0.15);
+  }
+
+  .banner-preview {
+    height: 140px;
+    background: linear-gradient(135deg, rgba(212, 168, 83, 0.15), rgba(212, 168, 83, 0.03), rgba(255, 255, 255, 0.02));
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: rgba(255, 255, 255, 0.2);
+    font-size: 0.8rem;
+    font-weight: 300;
+    letter-spacing: 0.08em;
+  }
+
+  .banner-preview.alt {
+    background: linear-gradient(135deg, rgba(96, 165, 250, 0.12), rgba(192, 132, 252, 0.06), rgba(255, 255, 255, 0.02));
+  }
+
+  .banner-preview.alt2 {
+    background: linear-gradient(135deg, rgba(74, 222, 128, 0.1), rgba(212, 168, 83, 0.05), rgba(255, 255, 255, 0.02));
+  }
+
+  .banner-info {
+    padding: 20px;
+  }
+
+  .banner-name {
+    font-size: 0.95rem;
+    font-weight: 500;
+    color: rgba(255, 255, 255, 0.85);
+    margin-bottom: 8px;
+  }
+
+  .banner-meta {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin-bottom: 16px;
+  }
+
+  .banner-meta-item {
+    font-size: 0.78rem;
+    font-weight: 300;
+    color: rgba(255, 255, 255, 0.4);
+  }
+
+  .banner-meta-item span {
+    color: rgba(255, 255, 255, 0.6);
+  }
+
+  .banner-actions {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .banner-toggle {
+    position: relative;
+    width: 40px;
+    height: 22px;
+    background: rgba(255, 255, 255, 0.1);
+    border-radius: 100px;
+    cursor: pointer;
+    transition: background 0.3s ease;
+    border: none;
+  }
+
+  .banner-toggle.on {
+    background: rgba(74, 222, 128, 0.3);
+  }
+
+  .banner-toggle::after {
+    content: '';
+    position: absolute;
+    top: 3px;
+    left: 3px;
+    width: 16px;
+    height: 16px;
+    background: rgba(255, 255, 255, 0.6);
+    border-radius: 50%;
+    transition: transform 0.3s ease, background 0.3s ease;
+  }
+
+  .banner-toggle.on::after {
+    transform: translateX(18px);
+    background: #4ade80;
+  }
+
+  .banner-add-card {
+    border: 2px dashed rgba(255, 255, 255, 0.1);
+    border-radius: 16px;
+    background: transparent;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    min-height: 280px;
+    cursor: pointer;
+    transition: border-color 0.3s ease, background 0.3s ease;
+  }
+
+  .banner-add-card:hover {
+    border-color: rgba(212, 168, 83, 0.3);
+    background: rgba(212, 168, 83, 0.03);
+  }
+
+  .banner-add-icon {
+    width: 48px;
+    height: 48px;
+    border-radius: 14px;
+    background: rgba(212, 168, 83, 0.08);
+    border: 1px solid rgba(212, 168, 83, 0.12);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .banner-add-icon svg {
+    width: 22px;
+    height: 22px;
+    stroke: #D4A853;
+    fill: none;
+    stroke-width: 1.5;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .banner-add-label {
+    font-size: 0.85rem;
+    font-weight: 400;
+    color: rgba(255, 255, 255, 0.4);
+  }
+
+  /* ========================================
+     MODAL
+     ======================================== */
+
+  .modal-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 100;
+    background: rgba(0, 0, 0, 0.7);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.3s ease;
+  }
+
+  .modal-overlay.open {
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  .modal {
+    width: 90%;
+    max-width: 560px;
+    max-height: 90vh;
+    overflow-y: auto;
+    background: #111;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 20px;
+    padding: clamp(24px, 4vw, 36px);
+    transform: translateY(20px);
+    transition: transform 0.3s ease;
+  }
+
+  .modal-overlay.open .modal {
+    transform: translateY(0);
+  }
+
+  .modal-title {
+    font-size: 1.2rem;
+    font-weight: 500;
+    color: rgba(255, 255, 255, 0.9);
+    margin-bottom: 24px;
+  }
+
+  .form-group {
+    margin-bottom: 20px;
+  }
+
+  .form-label {
+    display: block;
+    font-size: 0.8rem;
+    font-weight: 500;
+    color: rgba(255, 255, 255, 0.5);
+    margin-bottom: 8px;
+    letter-spacing: 0.04em;
+  }
+
+  .form-input,
+  .form-select,
+  .form-textarea {
+    width: 100%;
+    padding: 12px 16px;
+    font-size: 0.88rem;
+    font-weight: 400;
+    font-family: inherit;
+    color: rgba(255, 255, 255, 0.85);
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 12px;
+    outline: none;
+    transition: border-color 0.2s ease, background 0.2s ease;
+  }
+
+  .form-input:focus,
+  .form-select:focus,
+  .form-textarea:focus {
+    border-color: rgba(212, 168, 83, 0.4);
+    background: rgba(255, 255, 255, 0.06);
+  }
+
+  .form-select {
+    cursor: pointer;
+    -webkit-appearance: none;
+    -moz-appearance: none;
+    appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='rgba(255,255,255,0.4)' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 14px center;
+    padding-right: 36px;
+  }
+
+  .form-select option {
+    background: #111;
+    color: #fff;
+  }
+
+  .form-textarea {
+    min-height: 300px;
+    resize: vertical;
+    line-height: 1.7;
+  }
+
+  .form-radio-group {
+    display: flex;
+    gap: 20px;
+  }
+
+  .form-radio {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    cursor: pointer;
+    font-size: 0.85rem;
+    color: rgba(255, 255, 255, 0.7);
+  }
+
+  .form-radio input[type="radio"] {
+    -webkit-appearance: none;
+    -moz-appearance: none;
+    appearance: none;
+    width: 18px;
+    height: 18px;
+    border: 2px solid rgba(255, 255, 255, 0.15);
+    border-radius: 50%;
+    background: transparent;
+    cursor: pointer;
+    transition: border-color 0.2s ease;
+    position: relative;
+  }
+
+  .form-radio input[type="radio"]:checked {
+    border-color: #D4A853;
+  }
+
+  .form-radio input[type="radio"]:checked::after {
+    content: '';
+    position: absolute;
+    top: 3px;
+    left: 3px;
+    width: 8px;
+    height: 8px;
+    background: #D4A853;
+    border-radius: 50%;
+  }
+
+  .modal-actions {
+    display: flex;
+    gap: 12px;
+    justify-content: flex-end;
+    margin-top: 28px;
+  }
+
+  .btn-cancel {
+    padding: 10px 24px;
+    font-size: 0.85rem;
+    font-weight: 400;
+    color: rgba(255, 255, 255, 0.5);
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 12px;
+    cursor: pointer;
+    font-family: inherit;
+    transition: background 0.2s ease, color 0.2s ease;
+  }
+
+  .btn-cancel:hover {
+    background: rgba(255, 255, 255, 0.08);
+    color: rgba(255, 255, 255, 0.8);
+  }
+
+  /* ========================================
+     FOOTER
+     ======================================== */
+
+  .site-footer {
+    padding: 40px clamp(24px, 5vw, 80px);
+    border-top: 1px solid rgba(255, 255, 255, 0.06);
+    background: #000;
+  }
+
+  .footer-inner {
+    max-width: 1200px;
+    margin: 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .footer-copy {
+    font-size: 0.75rem;
+    font-weight: 300;
+    color: rgba(255, 255, 255, 0.3);
+    letter-spacing: 0.04em;
+  }
+
+  /* ========================================
+     RESPONSIVE
+     ======================================== */
+
+  @media (max-width: 900px) {
+    .sidebar {
+      display: none;
+    }
+
+    .mobile-tabs {
+      display: flex !important;
+      overflow-x: auto;
+      gap: 8px;
+      padding: 0 0 16px 0;
+      margin-bottom: 24px;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+    }
+
+    .mobile-tabs::-webkit-scrollbar {
+      display: none;
+    }
+
+    .mobile-tab {
+      flex-shrink: 0;
+      padding: 10px 18px;
+      font-size: 0.82rem;
+      font-weight: 400;
+      color: rgba(255, 255, 255, 0.5);
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      border-radius: 100px;
+      text-decoration: none;
+      white-space: nowrap;
+      transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+      min-height: 44px;
+      display: flex;
+      align-items: center;
+    }
+
+    .mobile-tab:hover {
+      color: rgba(255, 255, 255, 0.8);
+      background: rgba(255, 255, 255, 0.05);
+    }
+
+    .mobile-tab.active {
+      color: #D4A853;
+      background: rgba(212, 168, 83, 0.08);
+      border-color: rgba(212, 168, 83, 0.2);
+      font-weight: 500;
+    }
+
+    .data-table {
+      display: block;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .banner-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  @media (max-width: 600px) {
+    .page-header {
+      flex-direction: column;
+      align-items: flex-start;
+    }
+
+    .footer-inner {
+      flex-direction: column;
+      text-align: center;
+    }
+  }
+</style>
+</head>
+<body>
+
+<!-- ========================================
+     NAVIGATION BAR
+     ======================================== -->
+<nav class="site-nav">
+  <div class="nav-left">
+    <a href="../index.html" class="nav-logo">M<span class="accent">agent</span> Admin</a>
+    <span class="nav-admin-label">
+      <svg viewBox="0 0 24 24" width="12" height="12" stroke="#D4A853" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+      관리자 모드
+    </span>
+  </div>
+  <div class="nav-right">
+    <ul class="nav-links" id="navLinks">
+      <li><a href="../index.html">메인 사이트</a></li>
+      <li><a href="../mypage/index.html">마이페이지</a></li>
+      <li>
+        <div class="nav-user" id="navUser">
+          <div class="nav-user-avatar">AD</div>
+          <span class="nav-user-name">관리자</span>
+        </div>
+      </li>
+    </ul>
+    <div class="nav-hamburger" id="navHamburger" aria-label="메뉴 열기" role="button" tabindex="0">
+      <span></span>
+      <span></span>
+      <span></span>
+    </div>
+  </div>
+</nav>
+
+<!-- ========================================
+     PAGE LAYOUT
+     ======================================== -->
+<div class="page-wrapper">
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <p class="sidebar-title">Admin</p>
+    <ul class="sidebar-menu">
+      <li>
+        <a href="index.html">
+          <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+          대시보드
+        </a>
+      </li>
+      <li>
+        <a href="users.html">
+          <svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+          회원 관리
+        </a>
+      </li>
+      <li>
+        <a href="orders.html">
+          <svg viewBox="0 0 24 24"><rect x="1" y="3" width="15" height="13" rx="2"/><path d="M16 8h4a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-4"/></svg>
+          주문 관리
+        </a>
+      </li>
+      <li>
+        <a href="products.html">
+          <svg viewBox="0 0 24 24"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+          상품 관리
+        </a>
+      </li>
+      <li>
+        <a href="contents.html" class="active">
+          <svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+          콘텐츠 관리
+        </a>
+      </li>
+      <li>
+        <a href="stats.html">
+          <svg viewBox="0 0 24 24"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+          매출 통계
+        </a>
+      </li>
+      <li>
+        <a href="settings.html">
+          <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+          설정
+        </a>
+      </li>
+    </ul>
+    <div class="sidebar-divider"></div>
+    <ul class="sidebar-menu">
+      <li>
+        <a href="../index.html" class="back-link">
+          <svg viewBox="0 0 24 24"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
+          메인 사이트
+        </a>
+      </li>
+    </ul>
+  </aside>
+
+  <!-- MAIN CONTENT -->
+  <main class="main-content">
+
+    <div class="page-header">
+      <h1 class="page-title">콘텐츠 관리</h1>
+      <button class="btn-gold" id="btnNewContent">
+        <svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        새 콘텐츠 작성
+      </button>
+    </div>
+    <p class="page-subtitle">공지사항, 블로그, 후기, 배너를 관리합니다</p>
+
+    <!-- Mobile tabs -->
+    <div class="mobile-tabs">
+      <a href="index.html" class="mobile-tab">대시보드</a>
+      <a href="users.html" class="mobile-tab">회원 관리</a>
+      <a href="orders.html" class="mobile-tab">주문 관리</a>
+      <a href="products.html" class="mobile-tab">상품 관리</a>
+      <a href="contents.html" class="mobile-tab active">콘텐츠 관리</a>
+      <a href="stats.html" class="mobile-tab">매출 통계</a>
+      <a href="settings.html" class="mobile-tab">설정</a>
+    </div>
+
+    <!-- Content Tabs -->
+    <div class="content-tabs">
+      <button class="content-tab active" data-tab="notices">공지사항</button>
+      <button class="content-tab" data-tab="blog">블로그</button>
+      <button class="content-tab" data-tab="reviews">후기 관리</button>
+      <button class="content-tab" data-tab="banners">배너 관리</button>
+    </div>
+
+    <!-- Tab 1: 공지사항 -->
+    <div class="tab-panel active" id="tab-notices">
+      <div class="card-section">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>번호</th>
+              <th>제목</th>
+              <th>작성자</th>
+              <th>작성일</th>
+              <th>상태</th>
+              <th>조회수</th>
+              <th>액션</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>1</td>
+              <td class="td-title">3월 프리미엄 과정 오픈 안내</td>
+              <td>관리자</td>
+              <td>2026.03.20</td>
+              <td><span class="status-badge active">게시중</span></td>
+              <td>234</td>
+              <td>
+                <div class="action-btns">
+                  <button class="btn-sm">수정</button>
+                  <button class="btn-sm danger">삭제</button>
+                </div>
+              </td>
+            </tr>
+            <tr>
+              <td>2</td>
+              <td class="td-title">설 연휴 일정 안내</td>
+              <td>관리자</td>
+              <td>2026.01.25</td>
+              <td><span class="status-badge active">게시중</span></td>
+              <td>567</td>
+              <td>
+                <div class="action-btns">
+                  <button class="btn-sm">수정</button>
+                  <button class="btn-sm danger">삭제</button>
+                </div>
+              </td>
+            </tr>
+            <tr>
+              <td>3</td>
+              <td class="td-title">2026년 신규 과정 소개</td>
+              <td>관리자</td>
+              <td>2026.01.05</td>
+              <td><span class="status-badge active">게시중</span></td>
+              <td>891</td>
+              <td>
+                <div class="action-btns">
+                  <button class="btn-sm">수정</button>
+                  <button class="btn-sm danger">삭제</button>
+                </div>
+              </td>
+            </tr>
+            <tr>
+              <td>4</td>
+              <td class="td-title">수강료 결제 방법 안내</td>
+              <td>관리자</td>
+              <td>2025.12.15</td>
+              <td><span class="status-badge active">게시중</span></td>
+              <td>445</td>
+              <td>
+                <div class="action-btns">
+                  <button class="btn-sm">수정</button>
+                  <button class="btn-sm danger">삭제</button>
+                </div>
+              </td>
+            </tr>
+            <tr>
+              <td>5</td>
+              <td class="td-title">온라인 수업 이용 가이드</td>
+              <td>관리자</td>
+              <td>2025.11.20</td>
+              <td><span class="status-badge active">게시중</span></td>
+              <td>723</td>
+              <td>
+                <div class="action-btns">
+                  <button class="btn-sm">수정</button>
+                  <button class="btn-sm danger">삭제</button>
+                </div>
+              </td>
+            </tr>
+            <tr>
+              <td>6</td>
+              <td class="td-title">11월 특별 할인 이벤트</td>
+              <td>관리자</td>
+              <td>2025.11.01</td>
+              <td><span class="status-badge ended">종료</span></td>
+              <td>1,203</td>
+              <td>
+                <div class="action-btns">
+                  <button class="btn-sm">수정</button>
+                  <button class="btn-sm danger">삭제</button>
+                </div>
+              </td>
+            </tr>
+            <tr>
+              <td>7</td>
+              <td class="td-title">시스템 점검 안내</td>
+              <td>관리자</td>
+              <td>2025.10.15</td>
+              <td><span class="status-badge ended">종료</span></td>
+              <td>334</td>
+              <td>
+                <div class="action-btns">
+                  <button class="btn-sm">수정</button>
+                  <button class="btn-sm danger">삭제</button>
+                </div>
+              </td>
+            </tr>
+            <tr>
+              <td>8</td>
+              <td class="td-title">Magent 서비스 오픈 안내</td>
+              <td>관리자</td>
+              <td>2025.06.01</td>
+              <td><span class="status-badge active">게시중</span></td>
+              <td>2,456</td>
+              <td>
+                <div class="action-btns">
+                  <button class="btn-sm">수정</button>
+                  <button class="btn-sm danger">삭제</button>
+                </div>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Tab 2: 블로그 -->
+    <div class="tab-panel" id="tab-blog">
+      <div class="card-section">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>번호</th>
+              <th>제목</th>
+              <th>카테고리</th>
+              <th>작성일</th>
+              <th>상태</th>
+              <th>조회수</th>
+              <th>액션</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>1</td>
+              <td class="td-title">AI 시작하기: 40대를 위한 완벽 가이드</td>
+              <td><span class="cat-badge">AI 입문</span></td>
+              <td>2026.03.18</td>
+              <td><span class="status-badge active">게시중</span></td>
+              <td>1,892</td>
+              <td>
+                <div class="action-btns">
+                  <button class="btn-sm">수정</button>
+                  <button class="btn-sm danger">삭제</button>
+                </div>
+              </td>
+            </tr>
+            <tr>
+              <td>2</td>
+              <td class="td-title">ChatGPT로 첫 수익 만들기</td>
+              <td><span class="cat-badge">수익화</span></td>
+              <td>2026.03.10</td>
+              <td><span class="status-badge active">게시중</span></td>
+              <td>2,341</td>
+              <td>
+                <div class="action-btns">
+                  <button class="btn-sm">수정</button>
+                  <button class="btn-sm danger">삭제</button>
+                </div>
+              </td>
+            </tr>
+            <tr>
+              <td>3</td>
+              <td class="td-title">출간작가 87명의 비결</td>
+              <td><span class="cat-badge">출간 가이드</span></td>
+              <td>2026.02.25</td>
+              <td><span class="status-badge active">게시중</span></td>
+              <td>1,567</td>
+              <td>
+                <div class="action-btns">
+                  <button class="btn-sm">수정</button>
+                  <button class="btn-sm danger">삭제</button>
+                </div>
+              </td>
+            </tr>
+            <tr>
+              <td>4</td>
+              <td class="td-title">1:1 코칭 수강생 인터뷰</td>
+              <td><span class="cat-badge">후기</span></td>
+              <td>2026.02.15</td>
+              <td><span class="status-badge active">게시중</span></td>
+              <td>987</td>
+              <td>
+                <div class="action-btns">
+                  <button class="btn-sm">수정</button>
+                  <button class="btn-sm danger">삭제</button>
+                </div>
+              </td>
+            </tr>
+            <tr>
+              <td>5</td>
+              <td class="td-title">2026년 AI 트렌드 전망</td>
+              <td><span class="cat-badge">AI 트렌드</span></td>
+              <td>2026.01.30</td>
+              <td><span class="status-badge active">게시중</span></td>
+              <td>3,102</td>
+              <td>
+                <div class="action-btns">
+                  <button class="btn-sm">수정</button>
+                  <button class="btn-sm danger">삭제</button>
+                </div>
+              </td>
+            </tr>
+            <tr>
+              <td>6</td>
+              <td class="td-title">GEO 마케팅이란?</td>
+              <td><span class="cat-badge">마케팅</span></td>
+              <td>2026.01.15</td>
+              <td><span class="status-badge draft">임시저장</span></td>
+              <td>0</td>
+              <td>
+                <div class="action-btns">
+                  <button class="btn-sm">수정</button>
+                  <button class="btn-sm danger">삭제</button>
+                </div>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Tab 3: 후기 관리 -->
+    <div class="tab-panel" id="tab-reviews">
+      <div class="card-section">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>작성자</th>
+              <th>상품</th>
+              <th>별점</th>
+              <th>내용</th>
+              <th>작성일</th>
+              <th>상태</th>
+              <th>액션</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>이수진</td>
+              <td>1:1 맞춤 코칭</td>
+              <td><span class="stars">&#9733;&#9733;&#9733;&#9733;&#9733;</span></td>
+              <td class="td-content">60살에 AI를 배울 수 있을지 걱정했는데...</td>
+              <td>2026.03.19</td>
+              <td><span class="status-badge approved">승인</span></td>
+              <td>
+                <div class="action-btns">
+                  <button class="btn-sm approve">승인</button>
+                  <button class="btn-sm">숨김</button>
+                  <button class="btn-sm danger">삭제</button>
+                </div>
+              </td>
+            </tr>
+            <tr>
+              <td>박영호</td>
+              <td>그룹 강의</td>
+              <td><span class="stars">&#9733;&#9733;&#9733;&#9733;<span class="empty">&#9733;</span></span></td>
+              <td class="td-content">같은 나이대 동기들과 함께 배우니...</td>
+              <td>2026.03.15</td>
+              <td><span class="status-badge approved">승인</span></td>
+              <td>
+                <div class="action-btns">
+                  <button class="btn-sm approve">승인</button>
+                  <button class="btn-sm">숨김</button>
+                  <button class="btn-sm danger">삭제</button>
+                </div>
+              </td>
+            </tr>
+            <tr>
+              <td>최은미</td>
+              <td>출간작가 과정</td>
+              <td><span class="stars">&#9733;&#9733;&#9733;&#9733;&#9733;</span></td>
+              <td class="td-content">정말 책을 출간하게 될 줄 몰랐습니다...</td>
+              <td>2026.03.10</td>
+              <td><span class="status-badge approved">승인</span></td>
+              <td>
+                <div class="action-btns">
+                  <button class="btn-sm approve">승인</button>
+                  <button class="btn-sm">숨김</button>
+                  <button class="btn-sm danger">삭제</button>
+                </div>
+              </td>
+            </tr>
+            <tr>
+              <td>한상우</td>
+              <td>AI 첫걸음</td>
+              <td><span class="stars">&#9733;&#9733;&#9733;<span class="empty">&#9733;&#9733;</span></span></td>
+              <td class="td-content">기초 과정이라 좀 더 심화 내용이...</td>
+              <td>2026.03.05</td>
+              <td><span class="status-badge pending">대기</span></td>
+              <td>
+                <div class="action-btns">
+                  <button class="btn-sm approve">승인</button>
+                  <button class="btn-sm">숨김</button>
+                  <button class="btn-sm danger">삭제</button>
+                </div>
+              </td>
+            </tr>
+            <tr>
+              <td>정미라</td>
+              <td>프리미엄 올인원</td>
+              <td><span class="stars">&#9733;&#9733;&#9733;&#9733;&#9733;</span></td>
+              <td class="td-content">인생이 바뀌었습니다. 50대에 창업을...</td>
+              <td>2026.02.28</td>
+              <td><span class="status-badge approved">승인</span></td>
+              <td>
+                <div class="action-btns">
+                  <button class="btn-sm approve">승인</button>
+                  <button class="btn-sm">숨김</button>
+                  <button class="btn-sm danger">삭제</button>
+                </div>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Tab 4: 배너 관리 -->
+    <div class="tab-panel" id="tab-banners">
+      <div class="banner-grid">
+        <!-- Banner 1 -->
+        <div class="banner-card">
+          <div class="banner-preview">1920 x 600</div>
+          <div class="banner-info">
+            <p class="banner-name">메인 히어로 배너</p>
+            <div class="banner-meta">
+              <p class="banner-meta-item">위치: <span>메인페이지</span></p>
+              <p class="banner-meta-item">상태: <span style="color: #4ade80;">활성</span></p>
+              <p class="banner-meta-item">기간: <span>2026.03.01 ~ 2026.03.31</span></p>
+            </div>
+            <div class="banner-actions">
+              <button class="banner-toggle on" data-banner="1" aria-label="배너 활성/비활성 토글"></button>
+              <div class="action-btns">
+                <button class="btn-sm">수정</button>
+                <button class="btn-sm danger">삭제</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Banner 2 -->
+        <div class="banner-card">
+          <div class="banner-preview alt">1920 x 600</div>
+          <div class="banner-info">
+            <p class="banner-name">3월 할인 이벤트</p>
+            <div class="banner-meta">
+              <p class="banner-meta-item">위치: <span>상품페이지</span></p>
+              <p class="banner-meta-item">상태: <span style="color: #4ade80;">활성</span></p>
+              <p class="banner-meta-item">기간: <span>2026.03.01 ~ 2026.03.31</span></p>
+            </div>
+            <div class="banner-actions">
+              <button class="banner-toggle on" data-banner="2" aria-label="배너 활성/비활성 토글"></button>
+              <div class="action-btns">
+                <button class="btn-sm">수정</button>
+                <button class="btn-sm danger">삭제</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Banner 3 -->
+        <div class="banner-card">
+          <div class="banner-preview alt2">1920 x 600</div>
+          <div class="banner-info">
+            <p class="banner-name">신규 과정 안내</p>
+            <div class="banner-meta">
+              <p class="banner-meta-item">위치: <span>전체</span></p>
+              <p class="banner-meta-item">상태: <span style="color: rgba(255,255,255,0.4);">비활성</span></p>
+              <p class="banner-meta-item">기간: <span>2026.04.01 ~ 2026.04.30</span></p>
+            </div>
+            <div class="banner-actions">
+              <button class="banner-toggle" data-banner="3" aria-label="배너 활성/비활성 토글"></button>
+              <div class="action-btns">
+                <button class="btn-sm">수정</button>
+                <button class="btn-sm danger">삭제</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Add Banner Card -->
+        <div class="banner-add-card" id="btnAddBanner">
+          <div class="banner-add-icon">
+            <svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          </div>
+          <span class="banner-add-label">새 배너 추가</span>
+        </div>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<!-- ========================================
+     FOOTER
+     ======================================== -->
+<footer class="site-footer">
+  <div class="footer-inner">
+    <p class="footer-copy">&copy; 2026 Magent. All rights reserved.</p>
+  </div>
+</footer>
+
+<!-- ========================================
+     MODAL: 새 콘텐츠 작성
+     ======================================== -->
+<div class="modal-overlay" id="modalOverlay">
+  <div class="modal">
+    <h2 class="modal-title">새 콘텐츠 작성</h2>
+    <form id="contentForm">
+      <div class="form-group">
+        <label class="form-label">유형</label>
+        <select class="form-select" id="contentType">
+          <option value="notice">공지사항</option>
+          <option value="blog">블로그</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">제목</label>
+        <input type="text" class="form-input" placeholder="콘텐츠 제목을 입력하세요" id="contentTitle">
+      </div>
+      <div class="form-group" id="categoryGroup" style="display: none;">
+        <label class="form-label">카테고리</label>
+        <select class="form-select" id="contentCategory">
+          <option value="">카테고리 선택</option>
+          <option value="ai-intro">AI 입문</option>
+          <option value="monetize">수익화</option>
+          <option value="publish">출간 가이드</option>
+          <option value="review">후기</option>
+          <option value="trend">AI 트렌드</option>
+          <option value="marketing">마케팅</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">내용</label>
+        <textarea class="form-textarea" placeholder="콘텐츠 내용을 입력하세요" id="contentBody"></textarea>
+      </div>
+      <div class="form-group">
+        <label class="form-label">상태</label>
+        <div class="form-radio-group">
+          <label class="form-radio">
+            <input type="radio" name="contentStatus" value="publish" checked>
+            게시
+          </label>
+          <label class="form-radio">
+            <input type="radio" name="contentStatus" value="draft">
+            임시저장
+          </label>
+        </div>
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn-cancel" id="btnCancelModal">취소</button>
+        <button type="submit" class="btn-gold">등록</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- ========================================
+     FIREBASE
+     ======================================== -->
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore-compat.js"></script>
+<script src="../js/firebase-init.js"></script>
+<script src="../js/auth.js"></script>
+<script src="../js/db.js"></script>
+<script src="../js/firebase-ui.js"></script>
+
+<!-- ========================================
+     SCRIPTS
+     ======================================== -->
+<script>
+/* Auth Guard */
+(function () {
+  localStorage.setItem('userRole', 'admin');
+  var role = localStorage.getItem('userRole');
+  if (role !== 'admin') {
+    window.location.href = '../index.html';
+    return;
+  }
+})();
+
+/* Tab Switching */
+(function () {
+  var tabs = document.querySelectorAll('.content-tab');
+  var panels = document.querySelectorAll('.tab-panel');
+
+  tabs.forEach(function (tab) {
+    tab.addEventListener('click', function () {
+      tabs.forEach(function (t) { t.classList.remove('active'); });
+      panels.forEach(function (p) { p.classList.remove('active'); });
+      tab.classList.add('active');
+      var targetId = 'tab-' + tab.getAttribute('data-tab');
+      var targetPanel = document.getElementById(targetId);
+      if (targetPanel) {
+        targetPanel.classList.add('active');
+      }
+    });
+  });
+})();
+
+/* Modal */
+(function () {
+  var overlay = document.getElementById('modalOverlay');
+  var btnNew = document.getElementById('btnNewContent');
+  var btnCancel = document.getElementById('btnCancelModal');
+  var contentType = document.getElementById('contentType');
+  var categoryGroup = document.getElementById('categoryGroup');
+  var form = document.getElementById('contentForm');
+
+  function openModal() {
+    overlay.classList.add('open');
+    document.body.style.overflow = 'hidden';
+  }
+
+  function closeModal() {
+    overlay.classList.remove('open');
+    document.body.style.overflow = '';
+  }
+
+  btnNew.addEventListener('click', openModal);
+  btnCancel.addEventListener('click', closeModal);
+
+  overlay.addEventListener('click', function (e) {
+    if (e.target === overlay) {
+      closeModal();
+    }
+  });
+
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape') {
+      closeModal();
+    }
+  });
+
+  contentType.addEventListener('change', function () {
+    if (contentType.value === 'blog') {
+      categoryGroup.style.display = 'block';
+    } else {
+      categoryGroup.style.display = 'none';
+    }
+  });
+
+  form.addEventListener('submit', function (e) {
+    e.preventDefault();
+    alert('콘텐츠가 등록되었습니다.');
+    closeModal();
+    form.reset();
+    categoryGroup.style.display = 'none';
+  });
+})();
+
+/* Banner Toggle */
+(function () {
+  var toggles = document.querySelectorAll('.banner-toggle');
+  toggles.forEach(function (toggle) {
+    toggle.addEventListener('click', function () {
+      toggle.classList.toggle('on');
+    });
+  });
+})();
+
+/* Mobile hamburger */
+(function () {
+  var hamburger = document.getElementById('navHamburger');
+  var navLinks = document.getElementById('navLinks');
+  if (hamburger) {
+    hamburger.addEventListener('click', function () {
+      navLinks.classList.toggle('mobile-open');
+    });
+    hamburger.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        navLinks.classList.toggle('mobile-open');
+      }
+    });
+  }
+})();
+</script>
+</body>
+</html>

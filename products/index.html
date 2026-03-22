@@ -1,0 +1,1408 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>상품 - Magent</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@200;300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+  }
+
+  html {
+    scroll-behavior: smooth;
+  }
+
+  html, body {
+    width: 100%;
+    min-height: 100vh;
+    background: #000;
+    font-family: 'Noto Sans KR', 'Helvetica Neue', Helvetica, Arial, sans-serif;
+    color: #fff;
+  }
+
+  /* ========================================
+     NAVIGATION BAR (always visible)
+     ======================================== */
+
+  .site-nav {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    z-index: 50;
+    padding: 0 clamp(24px, 5vw, 80px);
+    height: 64px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: rgba(0, 0, 0, 0.8);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+  }
+
+  .nav-logo {
+    font-size: 1.1rem;
+    font-weight: 300;
+    letter-spacing: 0.12em;
+    color: rgba(255, 255, 255, 0.85);
+    text-decoration: none;
+    text-transform: uppercase;
+  }
+
+  .nav-logo .accent {
+    color: #D4A853;
+  }
+
+  .nav-links {
+    display: flex;
+    align-items: center;
+    gap: 32px;
+    list-style: none;
+  }
+
+  .nav-links a {
+    font-size: 0.8rem;
+    font-weight: 400;
+    letter-spacing: 0.08em;
+    color: rgba(255, 255, 255, 0.6);
+    text-decoration: none;
+    transition: color 0.3s ease;
+  }
+
+  .nav-links a:hover {
+    color: #D4A853;
+  }
+
+  .nav-cta {
+    padding: 8px 20px;
+    border: 1px solid #D4A853;
+    border-radius: 100px;
+    color: #D4A853 !important;
+    font-weight: 500 !important;
+    transition: background 0.3s ease, color 0.3s ease !important;
+  }
+
+  .nav-cta:hover {
+    background: #D4A853;
+    color: #000 !important;
+  }
+
+  /* User avatar area */
+  .nav-user {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    cursor: pointer;
+    padding: 4px;
+    border-radius: 100px;
+    transition: background 0.3s ease;
+  }
+
+  .nav-user:hover {
+    background: rgba(255, 255, 255, 0.05);
+  }
+
+  .nav-user-avatar {
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, rgba(212, 168, 83, 0.25), rgba(212, 168, 83, 0.1));
+    border: 1.5px solid rgba(212, 168, 83, 0.4);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.7rem;
+    font-weight: 600;
+    color: #D4A853;
+    letter-spacing: 0.02em;
+    flex-shrink: 0;
+  }
+
+  .nav-user-name {
+    font-size: 0.8rem;
+    font-weight: 400;
+    color: rgba(255, 255, 255, 0.8);
+    letter-spacing: 0.02em;
+    white-space: nowrap;
+  }
+
+  .nav-user-arrow {
+    width: 14px;
+    height: 14px;
+    stroke: rgba(255, 255, 255, 0.4);
+    fill: none;
+    stroke-width: 2;
+    transition: transform 0.3s ease;
+  }
+
+  .nav-user.open .nav-user-arrow {
+    transform: rotate(180deg);
+  }
+
+  .nav-dropdown {
+    position: absolute;
+    top: calc(100% + 12px);
+    right: 0;
+    min-width: 200px;
+    background: rgba(10, 10, 10, 0.92);
+    backdrop-filter: blur(24px);
+    -webkit-backdrop-filter: blur(24px);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 16px;
+    padding: 8px;
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(-8px);
+    transition: opacity 0.25s ease, visibility 0.25s ease, transform 0.25s ease;
+    box-shadow: 0 12px 40px rgba(0, 0, 0, 0.6);
+  }
+
+  .nav-user.open .nav-dropdown {
+    opacity: 1;
+    visibility: visible;
+    transform: translateY(0);
+  }
+
+  .nav-dropdown-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 12px 16px;
+    font-size: 0.85rem;
+    font-weight: 400;
+    color: rgba(255, 255, 255, 0.7);
+    text-decoration: none;
+    border-radius: 10px;
+    transition: background 0.2s ease, color 0.2s ease;
+    cursor: pointer;
+  }
+
+  .nav-dropdown-item:hover {
+    background: rgba(255, 255, 255, 0.06);
+    color: #fff;
+  }
+
+  .nav-dropdown-item svg {
+    width: 16px;
+    height: 16px;
+    stroke: rgba(255, 255, 255, 0.4);
+    fill: none;
+    stroke-width: 1.5;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    flex-shrink: 0;
+  }
+
+  .nav-dropdown-item:hover svg {
+    stroke: #D4A853;
+  }
+
+  .nav-dropdown-divider {
+    height: 1px;
+    background: rgba(255, 255, 255, 0.06);
+    margin: 6px 8px;
+  }
+
+  .nav-dropdown-item.logout-item {
+    color: rgba(248, 113, 113, 0.7);
+  }
+
+  .nav-dropdown-item.logout-item:hover {
+    color: #f87171;
+    background: rgba(248, 113, 113, 0.08);
+  }
+
+  .nav-dropdown-item.logout-item svg {
+    stroke: rgba(248, 113, 113, 0.5);
+  }
+
+  .nav-dropdown-item.logout-item:hover svg {
+    stroke: #f87171;
+  }
+
+  .nav-hamburger {
+    display: none;
+    flex-direction: column;
+    gap: 5px;
+    cursor: pointer;
+    padding: 4px;
+  }
+
+  .nav-hamburger span {
+    width: 22px;
+    height: 1.5px;
+    background: rgba(255, 255, 255, 0.7);
+    transition: transform 0.3s ease, opacity 0.3s ease;
+  }
+
+  @media (max-width: 768px) {
+    .nav-links {
+      display: none;
+    }
+    .nav-hamburger {
+      display: flex;
+    }
+    .nav-links.mobile-open {
+      display: flex;
+      flex-direction: column;
+      position: absolute;
+      top: 64px;
+      left: 0;
+      width: 100%;
+      background: rgba(0, 0, 0, 0.95);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      padding: 24px;
+      gap: 20px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+    }
+    .nav-links.mobile-open a {
+      font-size: 1rem;
+    }
+  }
+
+  /* ========================================
+     PAGE CONTENT
+     ======================================== */
+
+  .page-content {
+    padding-top: 64px;
+  }
+
+  /* ========================================
+     PAGE HEADER
+     ======================================== */
+
+  .page-header {
+    text-align: center;
+    padding: clamp(60px, 10vw, 120px) clamp(24px, 5vw, 80px) clamp(40px, 6vw, 72px);
+  }
+
+  .page-header-label {
+    font-size: 0.7rem;
+    font-weight: 600;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: #D4A853;
+    margin-bottom: 16px;
+  }
+
+  .page-header-title {
+    font-size: clamp(1.8rem, 4vw, 2.8rem);
+    font-weight: 300;
+    color: rgba(255, 255, 255, 0.9);
+    line-height: 1.3;
+    margin-bottom: 12px;
+  }
+
+  .page-header-subtitle {
+    font-size: clamp(0.9rem, 1.8vw, 1.1rem);
+    font-weight: 300;
+    color: rgba(255, 255, 255, 0.45);
+    letter-spacing: 0.04em;
+  }
+
+  /* ========================================
+     CATEGORY FILTER TABS
+     ======================================== */
+
+  .filter-tabs {
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+    padding: 0 clamp(24px, 5vw, 80px);
+    margin-bottom: clamp(40px, 6vw, 64px);
+    flex-wrap: wrap;
+  }
+
+  .filter-tab {
+    padding: 10px 24px;
+    font-size: 0.85rem;
+    font-weight: 400;
+    color: rgba(255, 255, 255, 0.5);
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid rgba(255, 255, 255, 0.06);
+    border-radius: 100px;
+    cursor: pointer;
+    transition: background 0.3s ease, color 0.3s ease, border-color 0.3s ease;
+    min-height: 48px;
+    display: flex;
+    align-items: center;
+    user-select: none;
+    font-family: inherit;
+  }
+
+  .filter-tab:hover {
+    color: rgba(255, 255, 255, 0.8);
+    background: rgba(255, 255, 255, 0.05);
+  }
+
+  .filter-tab.active {
+    color: #000;
+    background: #D4A853;
+    border-color: #D4A853;
+    font-weight: 500;
+  }
+
+  /* ========================================
+     PRODUCTS GRID
+     ======================================== */
+
+  .products-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: clamp(16px, 2.5vw, 28px);
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 0 clamp(24px, 5vw, 80px);
+    margin-bottom: clamp(60px, 10vw, 100px);
+  }
+
+  /* Single card */
+  .product-card {
+    display: flex;
+    flex-direction: column;
+    background: rgba(255, 255, 255, 0.02);
+    border: 1px solid rgba(255, 255, 255, 0.06);
+    border-radius: 20px;
+    padding: clamp(24px, 3vw, 36px);
+    transition: transform 0.35s ease, border-color 0.35s ease, box-shadow 0.35s ease;
+  }
+
+  .product-card:hover {
+    transform: translateY(-4px);
+    border-color: rgba(255, 255, 255, 0.12);
+  }
+
+  .product-card.popular {
+    border-color: rgba(212, 168, 83, 0.3);
+    box-shadow: 0 0 40px rgba(212, 168, 83, 0.06);
+  }
+
+  .product-card.popular:hover {
+    border-color: rgba(212, 168, 83, 0.5);
+    box-shadow: 0 0 60px rgba(212, 168, 83, 0.1);
+  }
+
+  /* Badge */
+  .product-badge {
+    display: inline-flex;
+    align-self: flex-start;
+    padding: 5px 14px;
+    font-size: 0.7rem;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    border-radius: 100px;
+    margin-bottom: 18px;
+  }
+
+  .product-badge.gray {
+    color: rgba(255, 255, 255, 0.5);
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+  }
+
+  .product-badge.gold {
+    color: #D4A853;
+    background: rgba(212, 168, 83, 0.12);
+    border: 1px solid rgba(212, 168, 83, 0.25);
+  }
+
+  .product-badge.gold-outline {
+    color: #D4A853;
+    background: transparent;
+    border: 1px solid rgba(212, 168, 83, 0.4);
+  }
+
+  .product-badge.growth {
+    color: #60a5fa;
+    background: rgba(96, 165, 250, 0.1);
+    border: 1px solid rgba(96, 165, 250, 0.2);
+  }
+
+  /* Title & description */
+  .product-title {
+    font-size: clamp(1.1rem, 1.8vw, 1.3rem);
+    font-weight: 500;
+    color: rgba(255, 255, 255, 0.9);
+    margin-bottom: 10px;
+    line-height: 1.3;
+  }
+
+  .product-desc {
+    font-size: 0.88rem;
+    font-weight: 300;
+    color: rgba(255, 255, 255, 0.45);
+    line-height: 1.65;
+    margin-bottom: 24px;
+  }
+
+  /* Duration & format info */
+  .product-meta {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-bottom: 24px;
+    padding-bottom: 24px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+  }
+
+  .product-meta-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 0.85rem;
+    font-weight: 300;
+    color: rgba(255, 255, 255, 0.55);
+  }
+
+  .product-meta-item svg {
+    width: 16px;
+    height: 16px;
+    stroke: #D4A853;
+    fill: none;
+    stroke-width: 1.5;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    flex-shrink: 0;
+  }
+
+  /* Features list */
+  .product-features {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-bottom: 28px;
+    flex: 1;
+  }
+
+  .product-features li {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    font-size: 0.85rem;
+    font-weight: 300;
+    color: rgba(255, 255, 255, 0.55);
+    line-height: 1.5;
+  }
+
+  .product-features li::before {
+    content: '';
+    display: inline-block;
+    width: 16px;
+    height: 16px;
+    flex-shrink: 0;
+    margin-top: 2px;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23D4A853' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='20 6 9 17 4 12'/%3E%3C/svg%3E");
+    background-size: contain;
+    background-repeat: no-repeat;
+  }
+
+  /* Price area */
+  .product-price-area {
+    margin-bottom: 20px;
+  }
+
+  .product-price-old {
+    font-size: 0.85rem;
+    font-weight: 400;
+    color: rgba(255, 255, 255, 0.3);
+    text-decoration: line-through;
+    margin-bottom: 4px;
+  }
+
+  .product-price {
+    font-size: clamp(1.4rem, 2.5vw, 1.8rem);
+    font-weight: 500;
+    color: rgba(255, 255, 255, 0.9);
+  }
+
+  /* CTA buttons */
+  .product-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    padding: 16px 24px;
+    font-size: 0.9rem;
+    font-weight: 500;
+    letter-spacing: 0.04em;
+    border-radius: 100px;
+    border: 1px solid #D4A853;
+    background: transparent;
+    color: #D4A853;
+    cursor: pointer;
+    transition: background 0.3s ease, color 0.3s ease, transform 0.2s ease;
+    min-height: 52px;
+    font-family: inherit;
+    text-decoration: none;
+  }
+
+  .product-btn:hover {
+    background: rgba(212, 168, 83, 0.1);
+    transform: translateY(-1px);
+  }
+
+  .product-btn.primary {
+    background: #D4A853;
+    color: #000;
+    border-color: #D4A853;
+  }
+
+  .product-btn.primary:hover {
+    background: #e0b96a;
+    transform: translateY(-2px);
+  }
+
+  /* ========================================
+     COMPARISON TABLE
+     ======================================== */
+
+  .comparison-section {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 0 clamp(24px, 5vw, 80px);
+    margin-bottom: clamp(60px, 10vw, 100px);
+  }
+
+  .section-header {
+    text-align: center;
+    margin-bottom: clamp(32px, 5vw, 56px);
+  }
+
+  .section-title {
+    font-size: clamp(1.5rem, 3vw, 2.2rem);
+    font-weight: 300;
+    color: rgba(255, 255, 255, 0.9);
+    margin-bottom: 8px;
+  }
+
+  .section-subtitle {
+    font-size: clamp(0.85rem, 1.5vw, 1rem);
+    font-weight: 300;
+    color: rgba(255, 255, 255, 0.4);
+  }
+
+  .table-wrapper {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    border: 1px solid rgba(255, 255, 255, 0.06);
+    border-radius: 20px;
+    background: rgba(255, 255, 255, 0.02);
+  }
+
+  .table-wrapper::-webkit-scrollbar {
+    height: 6px;
+  }
+
+  .table-wrapper::-webkit-scrollbar-track {
+    background: rgba(255, 255, 255, 0.02);
+  }
+
+  .table-wrapper::-webkit-scrollbar-thumb {
+    background: rgba(255, 255, 255, 0.1);
+    border-radius: 3px;
+  }
+
+  .comparison-table {
+    width: 100%;
+    min-width: 680px;
+    border-collapse: collapse;
+  }
+
+  .comparison-table th,
+  .comparison-table td {
+    padding: 16px 20px;
+    font-size: 0.85rem;
+    font-weight: 300;
+    text-align: center;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+  }
+
+  .comparison-table th {
+    font-weight: 500;
+    color: rgba(255, 255, 255, 0.7);
+    background: rgba(255, 255, 255, 0.02);
+    white-space: nowrap;
+  }
+
+  .comparison-table th:first-child {
+    text-align: left;
+  }
+
+  .comparison-table td:first-child {
+    text-align: left;
+    font-weight: 400;
+    color: rgba(255, 255, 255, 0.6);
+    white-space: nowrap;
+  }
+
+  .comparison-table td {
+    color: rgba(255, 255, 255, 0.45);
+  }
+
+  .comparison-table tr:last-child td {
+    border-bottom: none;
+  }
+
+  .comparison-table th.highlight {
+    color: #D4A853;
+    background: rgba(212, 168, 83, 0.06);
+  }
+
+  .comparison-table td.highlight {
+    background: rgba(212, 168, 83, 0.03);
+  }
+
+  .check-gold {
+    color: #D4A853;
+    font-size: 1rem;
+  }
+
+  .check-muted {
+    color: rgba(255, 255, 255, 0.2);
+    font-size: 0.9rem;
+  }
+
+  .check-partial {
+    color: #fbbf24;
+    font-size: 0.9rem;
+  }
+
+  /* ========================================
+     FAQ SECTION
+     ======================================== */
+
+  .faq-section {
+    max-width: 840px;
+    margin: 0 auto;
+    padding: 0 clamp(24px, 5vw, 80px);
+    margin-bottom: clamp(60px, 10vw, 100px);
+  }
+
+  .faq-list {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .faq-item {
+    border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+  }
+
+  .faq-question {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    width: 100%;
+    padding: 24px 0;
+    background: none;
+    border: none;
+    color: rgba(255, 255, 255, 0.8);
+    font-size: clamp(0.9rem, 1.5vw, 1rem);
+    font-weight: 500;
+    font-family: inherit;
+    text-align: left;
+    cursor: pointer;
+    transition: color 0.3s ease;
+    min-height: 48px;
+  }
+
+  .faq-question:hover {
+    color: #D4A853;
+  }
+
+  .faq-icon {
+    width: 24px;
+    height: 24px;
+    flex-shrink: 0;
+    position: relative;
+  }
+
+  .faq-icon::before,
+  .faq-icon::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    background: rgba(255, 255, 255, 0.5);
+    border-radius: 1px;
+    transition: transform 0.35s ease, opacity 0.35s ease;
+  }
+
+  .faq-icon::before {
+    width: 14px;
+    height: 1.5px;
+    transform: translate(-50%, -50%);
+  }
+
+  .faq-icon::after {
+    width: 1.5px;
+    height: 14px;
+    transform: translate(-50%, -50%);
+  }
+
+  .faq-item.open .faq-icon::after {
+    transform: translate(-50%, -50%) rotate(90deg);
+    opacity: 0;
+  }
+
+  .faq-answer {
+    max-height: 0;
+    overflow: hidden;
+    transition: max-height 0.4s ease, padding 0.4s ease;
+  }
+
+  .faq-answer-inner {
+    padding: 0 0 24px 0;
+    font-size: 0.9rem;
+    font-weight: 300;
+    color: rgba(255, 255, 255, 0.45);
+    line-height: 1.75;
+  }
+
+  /* ========================================
+     FOOTER
+     ======================================== */
+
+  .site-footer {
+    padding: 40px clamp(24px, 5vw, 80px);
+    border-top: 1px solid rgba(255, 255, 255, 0.06);
+    background: #000;
+  }
+
+  .footer-inner {
+    max-width: 1200px;
+    margin: 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 16px;
+  }
+
+  .footer-copy {
+    font-size: 0.75rem;
+    font-weight: 300;
+    color: rgba(255, 255, 255, 0.3);
+    letter-spacing: 0.04em;
+  }
+
+  .footer-links {
+    display: flex;
+    gap: 24px;
+    list-style: none;
+  }
+
+  .footer-links a {
+    font-size: 0.75rem;
+    font-weight: 400;
+    color: rgba(255, 255, 255, 0.3);
+    text-decoration: none;
+    transition: color 0.3s ease;
+    letter-spacing: 0.04em;
+  }
+
+  .footer-links a:hover {
+    color: #D4A853;
+  }
+
+  /* ========================================
+     SCROLL REVEAL
+     ======================================== */
+
+  .reveal {
+    opacity: 0;
+    transform: translateY(30px);
+    transition: opacity 0.7s ease, transform 0.7s ease;
+  }
+
+  .reveal.visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  /* Stagger delays for grid items */
+  .reveal-delay-1 { transition-delay: 0.1s; }
+  .reveal-delay-2 { transition-delay: 0.2s; }
+  .reveal-delay-3 { transition-delay: 0.3s; }
+  .reveal-delay-4 { transition-delay: 0.4s; }
+
+  /* ========================================
+     RESPONSIVE
+     ======================================== */
+
+  @media (max-width: 1024px) {
+    .products-grid {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+
+  @media (max-width: 680px) {
+    .products-grid {
+      grid-template-columns: 1fr;
+      gap: 20px;
+    }
+
+    .filter-tabs {
+      gap: 8px;
+    }
+
+    .filter-tab {
+      padding: 9px 18px;
+      font-size: 0.82rem;
+    }
+
+    .comparison-table th,
+    .comparison-table td {
+      padding: 12px 14px;
+      font-size: 0.8rem;
+    }
+
+    .footer-inner {
+      flex-direction: column;
+      text-align: center;
+    }
+  }
+</style>
+</head>
+<body>
+
+<!-- ========================================
+     NAVIGATION BAR
+     ======================================== -->
+<nav class="site-nav">
+  <a href="../index.html" class="nav-logo">M<span class="accent">agent</span></a>
+  <ul class="nav-links" id="navLinks">
+    <li><a href="../index.html">홈</a></li>
+    <li><a href="../index.html#services">서비스</a></li>
+    <li><a href="index.html" style="color: #D4A853;">상품</a></li>
+    <li><a href="../mypage/">마이페이지</a></li>
+    <li>
+      <div class="nav-user" id="navUser">
+        <div class="nav-user-avatar">MJ</div>
+        <span class="nav-user-name">김진수</span>
+        <svg class="nav-user-arrow" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9" stroke-linecap="round" stroke-linejoin="round"></polyline></svg>
+        <div class="nav-dropdown" id="navDropdown">
+          <a href="../mypage/profile.html" class="nav-dropdown-item">
+            <svg viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+            내 정보
+          </a>
+          <a href="../mypage/" class="nav-dropdown-item">
+            <svg viewBox="0 0 24 24"><rect x="1" y="3" width="15" height="13" rx="2"/><path d="M16 8h4a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-4"/></svg>
+            주문내역
+          </a>
+          <a href="../mypage/" class="nav-dropdown-item">
+            <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+            설정
+          </a>
+          <div class="nav-dropdown-divider"></div>
+          <a href="../index.html" class="nav-dropdown-item logout-item">
+            <svg viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+            로그아웃
+          </a>
+        </div>
+      </div>
+    </li>
+    <li><a href="../index.html#contact" class="nav-cta">상담 신청</a></li>
+  </ul>
+  <div class="nav-hamburger" id="navHamburger" aria-label="메뉴 열기" role="button" tabindex="0">
+    <span></span>
+    <span></span>
+    <span></span>
+  </div>
+</nav>
+
+<!-- ========================================
+     PAGE CONTENT
+     ======================================== -->
+<div class="page-content">
+
+  <!-- PAGE HEADER -->
+  <header class="page-header reveal">
+    <p class="page-header-label">PRODUCTS</p>
+    <h1 class="page-header-title">당신에게 맞는 플랜을 선택하세요</h1>
+    <p class="page-header-subtitle">AI 활용 단계에 맞춘 체계적인 코칭 프로그램</p>
+  </header>
+
+  <!-- CATEGORY FILTER TABS -->
+  <div class="filter-tabs reveal">
+    <button class="filter-tab active" data-filter="전체">전체</button>
+    <button class="filter-tab" data-filter="입문">입문</button>
+    <button class="filter-tab" data-filter="성장">성장</button>
+    <button class="filter-tab" data-filter="프리미엄">프리미엄</button>
+  </div>
+
+  <!-- PRODUCT CARDS GRID -->
+  <div class="products-grid" id="productsGrid">
+
+    <!-- Card 0: 테스트 결제 100원 -->
+    <div class="product-card reveal" data-category="입문" style="border-color:rgba(212,168,83,0.4); position:relative;">
+      <span class="product-badge gold">TEST</span>
+      <h3 class="product-title">테스트 결제</h3>
+      <p class="product-desc">토스페이먼츠 결제 테스트용 상품입니다. 실제 결제가 이루어지지 않습니다. 100원으로 결제 흐름을 확인해보세요.</p>
+      <div class="product-meta">
+        <div class="product-meta-item">
+          <svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+          테스트 모드
+        </div>
+      </div>
+      <ul class="product-features">
+        <li>결제 위젯 테스트</li>
+        <li>성공/실패 페이지 확인</li>
+        <li>실제 과금 없음</li>
+      </ul>
+      <div class="product-price-area">
+        <p class="product-price" style="color:#D4A853;">&#8361;100</p>
+      </div>
+      <a href="../checkout/index.html?product=test-100&amp;name=%ED%85%8C%EC%8A%A4%ED%8A%B8%20%EA%B2%B0%EC%A0%9C&amp;price=100" class="product-btn primary">100원 결제 테스트</a>
+    </div>
+
+    <!-- Card 1: AI 첫걸음 코칭 -->
+    <div class="product-card reveal reveal-delay-1" data-category="입문">
+      <span class="product-badge gray">입문</span>
+      <h3 class="product-title">AI 첫걸음 코칭</h3>
+      <p class="product-desc">AI가 처음이신 분을 위한 기초 과정입니다. ChatGPT부터 시작해서 나에게 맞는 AI 도구를 찾아드립니다.</p>
+      <div class="product-meta">
+        <div class="product-meta-item">
+          <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+          4주 과정
+        </div>
+        <div class="product-meta-item">
+          <svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+          그룹 강의 (최대 8명)
+        </div>
+      </div>
+      <ul class="product-features">
+        <li>AI 기초 개념 학습</li>
+        <li>ChatGPT 실습</li>
+        <li>나만의 AI 도구 찾기</li>
+        <li>주 1회 온라인 강의</li>
+      </ul>
+      <div class="product-price-area">
+        <p class="product-price">&#8361;350,000</p>
+      </div>
+      <a href="../checkout/index.html?product=coaching-basic&amp;name=AI%20%EC%B2%AB%EA%B1%B8%EC%9D%8C%20%EC%BD%94%EC%B9%AD&amp;price=350000" class="product-btn">신청하기</a>
+    </div>
+
+    <!-- Card 2: 1:1 맞춤 코칭 (POPULAR) -->
+    <div class="product-card popular reveal reveal-delay-2" data-category="성장">
+      <span class="product-badge gold">인기</span>
+      <h3 class="product-title">1:1 맞춤 코칭</h3>
+      <p class="product-desc">나의 업종과 목표에 맞춘 완전 맞춤형 AI 전략을 1:1로 설계합니다. 실행까지 함께합니다.</p>
+      <div class="product-meta">
+        <div class="product-meta-item">
+          <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+          8주 과정
+        </div>
+        <div class="product-meta-item">
+          <svg viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+          1:1 코칭
+        </div>
+      </div>
+      <ul class="product-features">
+        <li>업종별 AI 전략 설계</li>
+        <li>주 2회 1:1 코칭</li>
+        <li>실전 프로젝트 수행</li>
+        <li>수익화 모델 구축</li>
+        <li>8주 후 피드백 리포트</li>
+      </ul>
+      <div class="product-price-area">
+        <p class="product-price-old">&#8361;1,200,000</p>
+        <p class="product-price">&#8361;890,000</p>
+      </div>
+      <a href="../checkout/index.html?product=coaching-1on1&amp;name=1%3A1%20%EB%A7%9E%EC%B6%A4%20%EC%BD%94%EC%B9%AD&amp;price=890000" class="product-btn primary">신청하기</a>
+    </div>
+
+    <!-- Card 3: AI 출간작가 과정 -->
+    <div class="product-card reveal reveal-delay-3" data-category="성장">
+      <span class="product-badge growth">성장</span>
+      <h3 class="product-title">AI 출간작가 과정</h3>
+      <p class="product-desc">AI를 활용해 책을 쓰고 출간까지. 인생 경험을 콘텐츠 자산으로 만드는 과정입니다.</p>
+      <div class="product-meta">
+        <div class="product-meta-item">
+          <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+          12주 과정
+        </div>
+        <div class="product-meta-item">
+          <svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+          그룹 + 1:1 병행
+        </div>
+      </div>
+      <ul class="product-features">
+        <li>아이디어 → 목차 구성</li>
+        <li>AI 활용 집필 실습</li>
+        <li>편집 및 퇴고 지도</li>
+        <li>출판사 연결 지원</li>
+        <li>공저 작가 커뮤니티</li>
+      </ul>
+      <div class="product-price-area">
+        <p class="product-price">&#8361;1,200,000</p>
+      </div>
+      <a href="../checkout/index.html?product=coaching-author&amp;name=AI%20%EC%B6%9C%EA%B0%84%EC%9E%91%EA%B0%80%20%EA%B3%BC%EC%A0%95&amp;price=1200000" class="product-btn">신청하기</a>
+    </div>
+
+    <!-- Card 4: 프리미엄 올인원 -->
+    <div class="product-card reveal reveal-delay-4" data-category="프리미엄">
+      <span class="product-badge gold-outline">프리미엄</span>
+      <h3 class="product-title">프리미엄 올인원</h3>
+      <p class="product-desc">1:1 코칭 + 출간작가 + 수익화 전략까지. AI 비즈니스의 A to Z를 한 번에 경험합니다.</p>
+      <div class="product-meta">
+        <div class="product-meta-item">
+          <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+          24주 과정
+        </div>
+        <div class="product-meta-item">
+          <svg viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+          1:1 전담 코칭
+        </div>
+      </div>
+      <ul class="product-features">
+        <li>1:1 코칭 전 과정 포함</li>
+        <li>출간작가 과정 포함</li>
+        <li>수익화 비즈니스 설계</li>
+        <li>전담 코치 배정</li>
+        <li>VIP 커뮤니티 입장</li>
+        <li>6개월 사후 관리</li>
+      </ul>
+      <div class="product-price-area">
+        <p class="product-price-old">&#8361;3,440,000</p>
+        <p class="product-price">&#8361;2,900,000</p>
+      </div>
+      <a href="../checkout/index.html?product=coaching-premium&amp;name=%ED%94%84%EB%A6%AC%EB%AF%B8%EC%97%84%20%EC%98%AC%EC%9D%B8%EC%9B%90&amp;price=2900000" class="product-btn">신청하기</a>
+    </div>
+
+  </div>
+
+  <!-- COMPARISON TABLE -->
+  <section class="comparison-section reveal">
+    <div class="section-header">
+      <h2 class="section-title">플랜 비교</h2>
+      <p class="section-subtitle">어떤 플랜이 나에게 맞을까요?</p>
+    </div>
+    <div class="table-wrapper">
+      <table class="comparison-table">
+        <thead>
+          <tr>
+            <th>기능</th>
+            <th>AI 첫걸음</th>
+            <th class="highlight">1:1 맞춤</th>
+            <th>출간작가</th>
+            <th>프리미엄</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>AI 기초 교육</td>
+            <td><span class="check-gold">&#10003;</span></td>
+            <td class="highlight"><span class="check-gold">&#10003;</span></td>
+            <td><span class="check-gold">&#10003;</span></td>
+            <td><span class="check-gold">&#10003;</span></td>
+          </tr>
+          <tr>
+            <td>ChatGPT 실습</td>
+            <td><span class="check-gold">&#10003;</span></td>
+            <td class="highlight"><span class="check-gold">&#10003;</span></td>
+            <td><span class="check-gold">&#10003;</span></td>
+            <td><span class="check-gold">&#10003;</span></td>
+          </tr>
+          <tr>
+            <td>업종별 AI 전략</td>
+            <td><span class="check-muted">&mdash;</span></td>
+            <td class="highlight"><span class="check-gold">&#10003;</span></td>
+            <td><span class="check-muted">&mdash;</span></td>
+            <td><span class="check-gold">&#10003;</span></td>
+          </tr>
+          <tr>
+            <td>1:1 코칭</td>
+            <td><span class="check-muted">&mdash;</span></td>
+            <td class="highlight"><span class="check-gold">&#10003;</span></td>
+            <td><span class="check-partial">&#9651;</span></td>
+            <td><span class="check-gold">&#10003;</span></td>
+          </tr>
+          <tr>
+            <td>수익화 설계</td>
+            <td><span class="check-muted">&mdash;</span></td>
+            <td class="highlight"><span class="check-gold">&#10003;</span></td>
+            <td><span class="check-muted">&mdash;</span></td>
+            <td><span class="check-gold">&#10003;</span></td>
+          </tr>
+          <tr>
+            <td>AI 집필 지도</td>
+            <td><span class="check-muted">&mdash;</span></td>
+            <td class="highlight"><span class="check-muted">&mdash;</span></td>
+            <td><span class="check-gold">&#10003;</span></td>
+            <td><span class="check-gold">&#10003;</span></td>
+          </tr>
+          <tr>
+            <td>출판 연결</td>
+            <td><span class="check-muted">&mdash;</span></td>
+            <td class="highlight"><span class="check-muted">&mdash;</span></td>
+            <td><span class="check-gold">&#10003;</span></td>
+            <td><span class="check-gold">&#10003;</span></td>
+          </tr>
+          <tr>
+            <td>전담 코치</td>
+            <td><span class="check-muted">&mdash;</span></td>
+            <td class="highlight"><span class="check-muted">&mdash;</span></td>
+            <td><span class="check-muted">&mdash;</span></td>
+            <td><span class="check-gold">&#10003;</span></td>
+          </tr>
+          <tr>
+            <td>사후 관리</td>
+            <td>1개월</td>
+            <td class="highlight">2개월</td>
+            <td>3개월</td>
+            <td>6개월</td>
+          </tr>
+          <tr>
+            <td>커뮤니티</td>
+            <td>기본</td>
+            <td class="highlight">기본</td>
+            <td>작가</td>
+            <td>VIP</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- FAQ SECTION -->
+  <section class="faq-section reveal">
+    <div class="section-header">
+      <h2 class="section-title">자주 묻는 질문</h2>
+    </div>
+    <div class="faq-list" id="faqList">
+
+      <div class="faq-item">
+        <button class="faq-question" aria-expanded="false">
+          AI를 전혀 모르는데 수강할 수 있나요?
+          <span class="faq-icon"></span>
+        </button>
+        <div class="faq-answer">
+          <div class="faq-answer-inner">
+            네, 물론입니다. AI 첫걸음 코칭은 컴퓨터 기본 사용만 가능하면 누구나 시작할 수 있습니다. 40~60대 수강생분들이 가장 많으시며, 눈높이에 맞춰 차근차근 진행합니다.
+          </div>
+        </div>
+      </div>
+
+      <div class="faq-item">
+        <button class="faq-question" aria-expanded="false">
+          환불 규정은 어떻게 되나요?
+          <span class="faq-icon"></span>
+        </button>
+        <div class="faq-answer">
+          <div class="faq-answer-inner">
+            수강 시작 후 7일 이내, 전체 과정의 1/3 이전이면 전액 환불이 가능합니다. 이후에는 잔여 기간에 비례하여 환불해드립니다.
+          </div>
+        </div>
+      </div>
+
+      <div class="faq-item">
+        <button class="faq-question" aria-expanded="false">
+          온라인으로만 진행되나요?
+          <span class="faq-icon"></span>
+        </button>
+        <div class="faq-answer">
+          <div class="faq-answer-inner">
+            기본적으로 Zoom을 활용한 온라인 수업이지만, 프리미엄 올인원 과정은 월 1회 오프라인 모임이 포함됩니다. 서울 서초구에서 진행됩니다.
+          </div>
+        </div>
+      </div>
+
+      <div class="faq-item">
+        <button class="faq-question" aria-expanded="false">
+          수강 후에도 지원을 받을 수 있나요?
+          <span class="faq-icon"></span>
+        </button>
+        <div class="faq-answer">
+          <div class="faq-answer-inner">
+            플랜별로 1~6개월의 사후 관리 기간이 있습니다. 이 기간 동안 질문 답변과 피드백을 받으실 수 있으며, 커뮤니티는 계속 이용 가능합니다.
+          </div>
+        </div>
+      </div>
+
+      <div class="faq-item">
+        <button class="faq-question" aria-expanded="false">
+          1:1 코칭은 어떻게 진행되나요?
+          <span class="faq-icon"></span>
+        </button>
+        <div class="faq-answer">
+          <div class="faq-answer-inner">
+            초기 상담을 통해 현재 상황과 목표를 파악한 후, 맞춤 커리큘럼을 설계합니다. 주 2회 50분씩 Zoom으로 진행되며, 과제와 피드백이 포함됩니다.
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+</div>
+
+<!-- ========================================
+     FOOTER
+     ======================================== -->
+<footer class="site-footer">
+  <div class="footer-inner">
+    <p class="footer-copy">&copy; 2026 Magent. All rights reserved.</p>
+    <ul class="footer-links">
+      <li><a href="../index.html#mission">미션</a></li>
+      <li><a href="../index.html#services">서비스</a></li>
+      <li><a href="../index.html#contact">상담</a></li>
+    </ul>
+  </div>
+</footer>
+
+<!-- ========================================
+     FIREBASE
+     ======================================== -->
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore-compat.js"></script>
+<script src="../js/firebase-init.js"></script>
+<script src="../js/auth.js"></script>
+<script src="../js/db.js"></script>
+<script src="../js/firebase-ui.js"></script>
+
+<!-- ========================================
+     SCRIPTS
+     ======================================== -->
+<script>
+/* Navigation dropdown */
+(function () {
+  var navUser = document.getElementById('navUser');
+  if (navUser) {
+    navUser.addEventListener('click', function (e) {
+      if (e.target.closest('.nav-dropdown-item')) return;
+      e.stopPropagation();
+      navUser.classList.toggle('open');
+    });
+  }
+  document.addEventListener('click', function (e) {
+    if (navUser && !navUser.contains(e.target)) {
+      navUser.classList.remove('open');
+    }
+  });
+
+  // Mobile hamburger
+  var hamburger = document.getElementById('navHamburger');
+  var navLinks = document.getElementById('navLinks');
+  if (hamburger) {
+    hamburger.addEventListener('click', function () {
+      navLinks.classList.toggle('mobile-open');
+    });
+    hamburger.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        navLinks.classList.toggle('mobile-open');
+      }
+    });
+  }
+  if (navLinks) {
+    navLinks.querySelectorAll('a').forEach(function (link) {
+      link.addEventListener('click', function () {
+        navLinks.classList.remove('mobile-open');
+      });
+    });
+  }
+})();
+
+/* Category filter tabs */
+(function () {
+  var tabs = document.querySelectorAll('.filter-tab');
+  var cards = document.querySelectorAll('.product-card');
+
+  tabs.forEach(function (tab) {
+    tab.addEventListener('click', function () {
+      // Update active tab
+      tabs.forEach(function (t) { t.classList.remove('active'); });
+      tab.classList.add('active');
+
+      var filter = tab.getAttribute('data-filter');
+
+      cards.forEach(function (card) {
+        if (filter === '전체' || card.getAttribute('data-category') === filter) {
+          card.style.display = '';
+          // Re-trigger reveal if needed
+          card.classList.add('visible');
+        } else {
+          card.style.display = 'none';
+        }
+      });
+    });
+  });
+})();
+
+/* FAQ accordion */
+(function () {
+  var items = document.querySelectorAll('.faq-item');
+
+  items.forEach(function (item) {
+    var question = item.querySelector('.faq-question');
+    var answer = item.querySelector('.faq-answer');
+
+    question.addEventListener('click', function () {
+      var isOpen = item.classList.contains('open');
+
+      // Close all other items
+      items.forEach(function (other) {
+        if (other !== item) {
+          other.classList.remove('open');
+          other.querySelector('.faq-question').setAttribute('aria-expanded', 'false');
+          other.querySelector('.faq-answer').style.maxHeight = '0';
+        }
+      });
+
+      // Toggle current item
+      if (isOpen) {
+        item.classList.remove('open');
+        question.setAttribute('aria-expanded', 'false');
+        answer.style.maxHeight = '0';
+      } else {
+        item.classList.add('open');
+        question.setAttribute('aria-expanded', 'true');
+        answer.style.maxHeight = answer.scrollHeight + 'px';
+      }
+    });
+  });
+})();
+
+/* Scroll reveal with IntersectionObserver */
+(function () {
+  var reveals = document.querySelectorAll('.reveal');
+
+  if ('IntersectionObserver' in window) {
+    var observer = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('visible');
+          observer.unobserve(entry.target);
+        }
+      });
+    }, {
+      threshold: 0.1,
+      rootMargin: '0px 0px -40px 0px'
+    });
+
+    reveals.forEach(function (el) {
+      observer.observe(el);
+    });
+  } else {
+    // Fallback for older browsers
+    reveals.forEach(function (el) {
+      el.classList.add('visible');
+    });
+  }
+})();
+</script>
+</body>
+</html>

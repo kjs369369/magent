@@ -1,0 +1,1440 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>상품 관리 - Magent Admin</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@200;300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+  }
+
+  html {
+    scroll-behavior: smooth;
+  }
+
+  html, body {
+    width: 100%;
+    min-height: 100vh;
+    background: #000;
+    font-family: 'Noto Sans KR', 'Helvetica Neue', Helvetica, Arial, sans-serif;
+    color: #fff;
+  }
+
+  /* ========================================
+     NAVIGATION BAR
+     ======================================== */
+
+  .site-nav {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    z-index: 50;
+    padding: 0 clamp(24px, 5vw, 80px);
+    height: 64px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: rgba(0, 0, 0, 0.8);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+  }
+
+  .nav-left {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+
+  .nav-logo {
+    font-size: 1.1rem;
+    font-weight: 300;
+    letter-spacing: 0.12em;
+    color: rgba(255, 255, 255, 0.85);
+    text-decoration: none;
+    text-transform: uppercase;
+  }
+
+  .nav-logo .accent {
+    color: #D4A853;
+  }
+
+  .nav-admin-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 4px 12px;
+    font-size: 0.65rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: #D4A853;
+    background: rgba(212, 168, 83, 0.1);
+    border: 1px solid rgba(212, 168, 83, 0.2);
+    border-radius: 100px;
+  }
+
+  .nav-right {
+    display: flex;
+    align-items: center;
+    gap: 24px;
+  }
+
+  .nav-links {
+    display: flex;
+    align-items: center;
+    gap: 32px;
+    list-style: none;
+  }
+
+  .nav-links a {
+    font-size: 0.8rem;
+    font-weight: 400;
+    letter-spacing: 0.08em;
+    color: rgba(255, 255, 255, 0.6);
+    text-decoration: none;
+    transition: color 0.3s ease;
+  }
+
+  .nav-links a:hover {
+    color: #D4A853;
+  }
+
+  .nav-user {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    cursor: pointer;
+    padding: 4px;
+    border-radius: 100px;
+    transition: background 0.3s ease;
+  }
+
+  .nav-user:hover {
+    background: rgba(255, 255, 255, 0.05);
+  }
+
+  .nav-user-avatar {
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, rgba(212, 168, 83, 0.25), rgba(212, 168, 83, 0.1));
+    border: 1.5px solid rgba(212, 168, 83, 0.4);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.7rem;
+    font-weight: 600;
+    color: #D4A853;
+    letter-spacing: 0.02em;
+    flex-shrink: 0;
+  }
+
+  .nav-user-name {
+    font-size: 0.8rem;
+    font-weight: 400;
+    color: rgba(255, 255, 255, 0.8);
+    letter-spacing: 0.02em;
+    white-space: nowrap;
+  }
+
+  .nav-hamburger {
+    display: none;
+    flex-direction: column;
+    gap: 5px;
+    cursor: pointer;
+    padding: 4px;
+  }
+
+  .nav-hamburger span {
+    width: 22px;
+    height: 1.5px;
+    background: rgba(255, 255, 255, 0.7);
+    transition: transform 0.3s ease, opacity 0.3s ease;
+  }
+
+  @media (max-width: 768px) {
+    .nav-links { display: none; }
+    .nav-hamburger { display: flex; }
+    .nav-user-name { display: none; }
+  }
+
+  /* ========================================
+     PAGE LAYOUT
+     ======================================== */
+
+  .page-wrapper {
+    display: flex;
+    min-height: 100vh;
+    padding-top: 64px;
+  }
+
+  /* ========================================
+     SIDEBAR
+     ======================================== */
+
+  .sidebar {
+    width: 260px;
+    min-height: calc(100vh - 64px);
+    background: rgba(255, 255, 255, 0.01);
+    border-right: 1px solid rgba(255, 255, 255, 0.06);
+    padding: 32px 16px;
+    position: sticky;
+    top: 64px;
+    flex-shrink: 0;
+  }
+
+  .sidebar-title {
+    font-size: 0.7rem;
+    font-weight: 600;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: #D4A853;
+    padding: 0 12px;
+    margin-bottom: 20px;
+  }
+
+  .sidebar-menu {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .sidebar-menu a {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 14px 16px;
+    font-size: 0.9rem;
+    font-weight: 400;
+    color: rgba(255, 255, 255, 0.5);
+    text-decoration: none;
+    border-radius: 12px;
+    transition: background 0.2s ease, color 0.2s ease, border-left-color 0.2s ease;
+    min-height: 48px;
+    border-left: 3px solid transparent;
+  }
+
+  .sidebar-menu a:hover {
+    background: rgba(255, 255, 255, 0.04);
+    color: rgba(255, 255, 255, 0.8);
+  }
+
+  .sidebar-menu a.active {
+    background: rgba(212, 168, 83, 0.08);
+    color: #D4A853;
+    font-weight: 500;
+    border-left-color: #D4A853;
+  }
+
+  .sidebar-menu a svg {
+    width: 18px;
+    height: 18px;
+    stroke: currentColor;
+    fill: none;
+    stroke-width: 1.5;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    flex-shrink: 0;
+  }
+
+  .sidebar-divider {
+    height: 1px;
+    background: rgba(255, 255, 255, 0.06);
+    margin: 12px 8px;
+  }
+
+  .sidebar-menu a.back-link {
+    color: rgba(255, 255, 255, 0.3);
+    font-size: 0.85rem;
+  }
+
+  .sidebar-menu a.back-link:hover {
+    color: rgba(255, 255, 255, 0.6);
+  }
+
+  /* ========================================
+     MAIN CONTENT
+     ======================================== */
+
+  .main-content {
+    flex: 1;
+    padding: clamp(24px, 4vw, 48px);
+    max-width: 1100px;
+    min-width: 0;
+  }
+
+  .page-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: clamp(20px, 3vw, 32px);
+    flex-wrap: wrap;
+    gap: 16px;
+  }
+
+  .page-title {
+    font-size: clamp(1.6rem, 3vw, 2.2rem);
+    font-weight: 300;
+    color: rgba(255, 255, 255, 0.9);
+  }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 0 20px;
+    height: 44px;
+    font-size: 0.85rem;
+    font-family: 'Noto Sans KR', sans-serif;
+    font-weight: 500;
+    border-radius: 12px;
+    border: none;
+    cursor: pointer;
+    transition: background 0.3s ease, opacity 0.3s ease, transform 0.3s ease;
+    white-space: nowrap;
+  }
+
+  .btn-gold {
+    background: #D4A853;
+    color: #000;
+  }
+
+  .btn-gold:hover {
+    opacity: 0.85;
+  }
+
+  .btn-gray {
+    background: rgba(255, 255, 255, 0.08);
+    color: rgba(255, 255, 255, 0.7);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+  }
+
+  .btn-gray:hover {
+    background: rgba(255, 255, 255, 0.12);
+    color: rgba(255, 255, 255, 0.9);
+  }
+
+  .btn-red {
+    background: rgba(248, 113, 113, 0.15);
+    color: #f87171;
+    border: 1px solid rgba(248, 113, 113, 0.2);
+  }
+
+  .btn-red:hover {
+    background: rgba(248, 113, 113, 0.25);
+  }
+
+  .btn-sm {
+    height: 36px;
+    padding: 0 14px;
+    font-size: 0.8rem;
+    border-radius: 10px;
+  }
+
+  /* ========================================
+     FILTER BAR
+     ======================================== */
+
+  .filter-bar {
+    display: flex;
+    align-items: center;
+    gap: 24px;
+    margin-bottom: 24px;
+    flex-wrap: wrap;
+  }
+
+  .filter-group {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .filter-label {
+    font-size: 0.78rem;
+    font-weight: 400;
+    color: rgba(255, 255, 255, 0.4);
+    margin-right: 4px;
+  }
+
+  .pill-tabs {
+    display: flex;
+    gap: 4px;
+  }
+
+  .pill-tab {
+    padding: 6px 14px;
+    font-size: 0.78rem;
+    font-family: 'Noto Sans KR', sans-serif;
+    font-weight: 400;
+    color: rgba(255, 255, 255, 0.5);
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid rgba(255, 255, 255, 0.06);
+    border-radius: 100px;
+    cursor: pointer;
+    transition: background 0.3s ease, color 0.3s ease, border-color 0.3s ease;
+    white-space: nowrap;
+  }
+
+  .pill-tab:hover {
+    color: rgba(255, 255, 255, 0.8);
+    background: rgba(255, 255, 255, 0.06);
+  }
+
+  .pill-tab.active {
+    color: #D4A853;
+    background: rgba(212, 168, 83, 0.1);
+    border-color: rgba(212, 168, 83, 0.2);
+    font-weight: 500;
+  }
+
+  .results-count {
+    font-size: 0.8rem;
+    font-weight: 400;
+    color: rgba(255, 255, 255, 0.35);
+    margin-left: auto;
+  }
+
+  /* ========================================
+     PRODUCT CARDS
+     ======================================== */
+
+  .products-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: clamp(16px, 2vw, 24px);
+  }
+
+  .product-card {
+    display: flex;
+    border: 1px solid rgba(255, 255, 255, 0.06);
+    border-radius: 20px;
+    background: rgba(255, 255, 255, 0.02);
+    overflow: hidden;
+    transition: border-color 0.3s ease, background 0.3s ease;
+  }
+
+  .product-card:hover {
+    border-color: rgba(212, 168, 83, 0.15);
+    background: rgba(255, 255, 255, 0.03);
+  }
+
+  .product-image {
+    width: 160px;
+    min-height: 200px;
+    background: linear-gradient(135deg, rgba(212, 168, 83, 0.15), rgba(212, 168, 83, 0.05));
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .product-image svg {
+    width: 40px;
+    height: 40px;
+    stroke: rgba(212, 168, 83, 0.4);
+    fill: none;
+    stroke-width: 1.2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .product-info {
+    flex: 1;
+    padding: clamp(18px, 2vw, 24px);
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    min-width: 0;
+  }
+
+  .product-name {
+    font-size: 1.05rem;
+    font-weight: 500;
+    color: rgba(255, 255, 255, 0.9);
+  }
+
+  .product-meta {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .category-badge {
+    display: inline-flex;
+    padding: 3px 10px;
+    font-size: 0.7rem;
+    font-weight: 500;
+    letter-spacing: 0.04em;
+    border-radius: 100px;
+    color: #60a5fa;
+    background: rgba(96, 165, 250, 0.1);
+    border: 1px solid rgba(96, 165, 250, 0.15);
+  }
+
+  .category-badge.premium {
+    color: #c084fc;
+    background: rgba(192, 132, 252, 0.1);
+    border: 1px solid rgba(192, 132, 252, 0.15);
+  }
+
+  .category-badge.growth {
+    color: #4ade80;
+    background: rgba(74, 222, 128, 0.1);
+    border: 1px solid rgba(74, 222, 128, 0.15);
+  }
+
+  .category-badge.beginner {
+    color: #facc15;
+    background: rgba(250, 204, 21, 0.1);
+    border: 1px solid rgba(250, 204, 21, 0.15);
+  }
+
+  .product-status {
+    display: inline-flex;
+    padding: 3px 10px;
+    font-size: 0.7rem;
+    font-weight: 500;
+    letter-spacing: 0.04em;
+    border-radius: 100px;
+  }
+
+  .product-status.selling {
+    color: #4ade80;
+    background: rgba(74, 222, 128, 0.1);
+    border: 1px solid rgba(74, 222, 128, 0.15);
+  }
+
+  .product-status.soldout {
+    color: rgba(255, 255, 255, 0.4);
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+  }
+
+  .product-status.discontinued {
+    color: #f87171;
+    background: rgba(248, 113, 113, 0.1);
+    border: 1px solid rgba(248, 113, 113, 0.15);
+  }
+
+  .product-price {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .price-current {
+    font-size: 1.1rem;
+    font-weight: 500;
+    color: rgba(255, 255, 255, 0.9);
+  }
+
+  .price-original {
+    font-size: 0.85rem;
+    font-weight: 400;
+    color: rgba(255, 255, 255, 0.3);
+    text-decoration: line-through;
+  }
+
+  .product-detail-row {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    font-size: 0.82rem;
+    color: rgba(255, 255, 255, 0.45);
+  }
+
+  .product-detail-row span {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  /* Toggle switch */
+  .toggle-wrap {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .toggle-label {
+    font-size: 0.82rem;
+    color: rgba(255, 255, 255, 0.45);
+  }
+
+  .toggle {
+    position: relative;
+    width: 42px;
+    height: 24px;
+    background: rgba(255, 255, 255, 0.1);
+    border-radius: 100px;
+    cursor: pointer;
+    transition: background 0.3s ease;
+    border: none;
+    padding: 0;
+    flex-shrink: 0;
+  }
+
+  .toggle::after {
+    content: '';
+    position: absolute;
+    top: 3px;
+    left: 3px;
+    width: 18px;
+    height: 18px;
+    background: rgba(255, 255, 255, 0.5);
+    border-radius: 50%;
+    transition: transform 0.3s ease, background 0.3s ease;
+  }
+
+  .toggle.on {
+    background: rgba(212, 168, 83, 0.3);
+  }
+
+  .toggle.on::after {
+    transform: translateX(18px);
+    background: #D4A853;
+  }
+
+  .product-actions {
+    display: flex;
+    gap: 8px;
+    margin-top: auto;
+    padding-top: 8px;
+  }
+
+  /* ========================================
+     MODAL
+     ======================================== */
+
+  .modal-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 100;
+    background: rgba(0, 0, 0, 0.7);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+  }
+
+  .modal-overlay.open {
+    display: flex;
+  }
+
+  .modal-card {
+    background: #111;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 20px;
+    padding: clamp(24px, 3vw, 36px);
+    max-width: 520px;
+    width: 100%;
+    position: relative;
+    max-height: 90vh;
+    overflow-y: auto;
+  }
+
+  .modal-card.sm {
+    max-width: 380px;
+  }
+
+  .modal-close {
+    position: absolute;
+    top: 16px;
+    right: 16px;
+    width: 36px;
+    height: 36px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: none;
+    background: rgba(255, 255, 255, 0.05);
+    color: rgba(255, 255, 255, 0.5);
+    cursor: pointer;
+    border-radius: 10px;
+    font-size: 1.2rem;
+    transition: background 0.3s ease, color 0.3s ease;
+  }
+
+  .modal-close:hover {
+    background: rgba(255, 255, 255, 0.1);
+    color: rgba(255, 255, 255, 0.8);
+  }
+
+  .modal-title {
+    font-size: 1.2rem;
+    font-weight: 500;
+    color: rgba(255, 255, 255, 0.9);
+    margin-bottom: 24px;
+  }
+
+  .form-group {
+    margin-bottom: 18px;
+  }
+
+  .form-label {
+    display: block;
+    font-size: 0.78rem;
+    font-weight: 500;
+    letter-spacing: 0.06em;
+    color: rgba(255, 255, 255, 0.45);
+    margin-bottom: 8px;
+  }
+
+  .form-input,
+  .form-select,
+  .form-textarea {
+    width: 100%;
+    padding: 0 16px;
+    height: 48px;
+    font-size: 0.88rem;
+    font-family: 'Noto Sans KR', sans-serif;
+    color: rgba(255, 255, 255, 0.85);
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 12px;
+    outline: none;
+    transition: border-color 0.3s ease;
+  }
+
+  .form-input:focus,
+  .form-select:focus,
+  .form-textarea:focus {
+    border-color: #D4A853;
+  }
+
+  .form-input::placeholder,
+  .form-textarea::placeholder {
+    color: rgba(255, 255, 255, 0.25);
+  }
+
+  .form-select {
+    cursor: pointer;
+    appearance: none;
+    -webkit-appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='rgba(255,255,255,0.4)' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 16px center;
+    padding-right: 40px;
+  }
+
+  .form-select option {
+    background: #1a1a1a;
+    color: rgba(255, 255, 255, 0.85);
+  }
+
+  .form-textarea {
+    height: 100px;
+    padding: 14px 16px;
+    resize: vertical;
+  }
+
+  .form-toggle-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 0;
+  }
+
+  .modal-actions {
+    display: flex;
+    gap: 8px;
+    margin-top: 24px;
+    padding-top: 20px;
+    border-top: 1px solid rgba(255, 255, 255, 0.06);
+  }
+
+  .modal-actions .btn {
+    flex: 1;
+  }
+
+  /* Delete confirm modal */
+  .delete-modal-text {
+    font-size: 0.95rem;
+    font-weight: 400;
+    color: rgba(255, 255, 255, 0.7);
+    margin-bottom: 24px;
+    line-height: 1.6;
+  }
+
+  /* Mobile tabs */
+  .mobile-tabs {
+    display: none;
+  }
+
+  /* ========================================
+     FOOTER
+     ======================================== */
+
+  .site-footer {
+    padding: 40px clamp(24px, 5vw, 80px);
+    border-top: 1px solid rgba(255, 255, 255, 0.06);
+    background: #000;
+  }
+
+  .footer-inner {
+    max-width: 1200px;
+    margin: 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .footer-copy {
+    font-size: 0.75rem;
+    font-weight: 300;
+    color: rgba(255, 255, 255, 0.3);
+    letter-spacing: 0.04em;
+  }
+
+  /* ========================================
+     RESPONSIVE
+     ======================================== */
+
+  @media (max-width: 900px) {
+    .sidebar { display: none; }
+
+    .mobile-tabs {
+      display: flex !important;
+      overflow-x: auto;
+      gap: 8px;
+      padding: 0 0 16px 0;
+      margin-bottom: 24px;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+    }
+
+    .mobile-tabs::-webkit-scrollbar { display: none; }
+
+    .mobile-tab {
+      flex-shrink: 0;
+      padding: 10px 18px;
+      font-size: 0.82rem;
+      font-weight: 400;
+      color: rgba(255, 255, 255, 0.5);
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      border-radius: 100px;
+      text-decoration: none;
+      white-space: nowrap;
+      transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+      min-height: 44px;
+      display: flex;
+      align-items: center;
+    }
+
+    .mobile-tab:hover {
+      color: rgba(255, 255, 255, 0.8);
+      background: rgba(255, 255, 255, 0.05);
+    }
+
+    .mobile-tab.active {
+      color: #D4A853;
+      background: rgba(212, 168, 83, 0.08);
+      border-color: rgba(212, 168, 83, 0.2);
+      font-weight: 500;
+    }
+
+    .products-grid {
+      grid-template-columns: 1fr;
+    }
+
+    .filter-bar {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 12px;
+    }
+
+    .results-count {
+      margin-left: 0;
+    }
+  }
+
+  @media (max-width: 500px) {
+    .product-card {
+      flex-direction: column;
+    }
+
+    .product-image {
+      width: 100%;
+      min-height: 120px;
+    }
+  }
+
+  @media (max-width: 600px) {
+    .footer-inner {
+      flex-direction: column;
+      text-align: center;
+    }
+  }
+</style>
+</head>
+<body>
+
+<!-- ========================================
+     NAVIGATION BAR
+     ======================================== -->
+<nav class="site-nav">
+  <div class="nav-left">
+    <a href="../index.html" class="nav-logo">M<span class="accent">agent</span> Admin</a>
+    <span class="nav-admin-label">
+      <svg viewBox="0 0 24 24" width="12" height="12" stroke="#D4A853" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+      관리자 모드
+    </span>
+  </div>
+  <div class="nav-right">
+    <ul class="nav-links" id="navLinks">
+      <li><a href="../index.html">메인 사이트</a></li>
+      <li><a href="../mypage/index.html">마이페이지</a></li>
+      <li>
+        <div class="nav-user" id="navUser">
+          <div class="nav-user-avatar">AD</div>
+          <span class="nav-user-name">관리자</span>
+        </div>
+      </li>
+    </ul>
+    <div class="nav-hamburger" id="navHamburger" aria-label="메뉴 열기" role="button" tabindex="0">
+      <span></span>
+      <span></span>
+      <span></span>
+    </div>
+  </div>
+</nav>
+
+<!-- ========================================
+     PAGE LAYOUT
+     ======================================== -->
+<div class="page-wrapper">
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <p class="sidebar-title">Admin</p>
+    <ul class="sidebar-menu">
+      <li>
+        <a href="index.html">
+          <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+          대시보드
+        </a>
+      </li>
+      <li>
+        <a href="users.html">
+          <svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+          회원 관리
+        </a>
+      </li>
+      <li>
+        <a href="#">
+          <svg viewBox="0 0 24 24"><rect x="1" y="3" width="15" height="13" rx="2"/><path d="M16 8h4a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-4"/></svg>
+          주문 관리
+        </a>
+      </li>
+      <li>
+        <a href="products.html" class="active">
+          <svg viewBox="0 0 24 24"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+          상품 관리
+        </a>
+      </li>
+      <li>
+        <a href="#">
+          <svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+          콘텐츠 관리
+        </a>
+      </li>
+      <li>
+        <a href="#">
+          <svg viewBox="0 0 24 24"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+          매출 통계
+        </a>
+      </li>
+      <li>
+        <a href="#">
+          <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+          설정
+        </a>
+      </li>
+    </ul>
+    <div class="sidebar-divider"></div>
+    <ul class="sidebar-menu">
+      <li>
+        <a href="../index.html" class="back-link">
+          <svg viewBox="0 0 24 24"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
+          메인 사이트
+        </a>
+      </li>
+    </ul>
+  </aside>
+
+  <!-- MAIN CONTENT -->
+  <main class="main-content">
+
+    <!-- Mobile tabs -->
+    <div class="mobile-tabs">
+      <a href="index.html" class="mobile-tab">대시보드</a>
+      <a href="users.html" class="mobile-tab">회원 관리</a>
+      <a href="#" class="mobile-tab">주문 관리</a>
+      <a href="products.html" class="mobile-tab active">상품 관리</a>
+      <a href="#" class="mobile-tab">매출 통계</a>
+      <a href="#" class="mobile-tab">설정</a>
+    </div>
+
+    <!-- Header -->
+    <div class="page-header">
+      <h1 class="page-title">상품 관리</h1>
+      <button class="btn btn-gold" id="addProductBtn">새 상품 추가</button>
+    </div>
+
+    <!-- Filter bar -->
+    <div class="filter-bar">
+      <div class="filter-group">
+        <span class="filter-label">카테고리</span>
+        <div class="pill-tabs" id="categoryFilter">
+          <button class="pill-tab active" data-cat="all">전체</button>
+          <button class="pill-tab" data-cat="입문">입문</button>
+          <button class="pill-tab" data-cat="성장">성장</button>
+          <button class="pill-tab" data-cat="프리미엄">프리미엄</button>
+        </div>
+      </div>
+      <div class="filter-group">
+        <span class="filter-label">상태</span>
+        <div class="pill-tabs" id="statusFilter">
+          <button class="pill-tab active" data-status="all">전체</button>
+          <button class="pill-tab" data-status="판매중">판매중</button>
+          <button class="pill-tab" data-status="품절">품절</button>
+          <button class="pill-tab" data-status="단종">단종</button>
+        </div>
+      </div>
+      <span class="results-count" id="resultsCount">총 4개 상품</span>
+    </div>
+
+    <!-- Products Grid -->
+    <div class="products-grid" id="productsGrid">
+    </div>
+
+  </main>
+</div>
+
+<!-- ========================================
+     ADD / EDIT PRODUCT MODAL
+     ======================================== -->
+<div class="modal-overlay" id="productModal">
+  <div class="modal-card">
+    <button class="modal-close" id="productModalClose">&#10005;</button>
+    <h2 class="modal-title" id="productModalTitle">새 상품 추가</h2>
+    <form id="productForm">
+      <input type="hidden" id="editProductId" value="">
+      <div class="form-group">
+        <label class="form-label" for="prodName">상품명</label>
+        <input type="text" class="form-input" id="prodName" placeholder="상품명을 입력하세요">
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="prodCategory">카테고리</label>
+        <select class="form-select" id="prodCategory">
+          <option value="입문">입문</option>
+          <option value="성장">성장</option>
+          <option value="프리미엄">프리미엄</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="prodPrice">가격 (원)</label>
+        <input type="text" class="form-input" id="prodPrice" placeholder="350000">
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="prodOriginalPrice">원가 (원, 선택사항)</label>
+        <input type="text" class="form-input" id="prodOriginalPrice" placeholder="할인 전 원가">
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="prodDesc">상품 설명</label>
+        <textarea class="form-textarea" id="prodDesc" placeholder="상품에 대한 설명을 입력하세요"></textarea>
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="prodStatus">상태</label>
+        <select class="form-select" id="prodStatus">
+          <option value="판매중">판매중</option>
+          <option value="품절">품절</option>
+          <option value="단종">단종</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <div class="form-toggle-row">
+          <span class="form-label" style="margin-bottom: 0;">노출 여부</span>
+          <button type="button" class="toggle on" id="prodVisible"></button>
+        </div>
+      </div>
+      <div class="modal-actions">
+        <button type="submit" class="btn btn-gold" id="productSubmitBtn">등록</button>
+        <button type="button" class="btn btn-gray" id="productCancelBtn">취소</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- ========================================
+     DELETE CONFIRM MODAL
+     ======================================== -->
+<div class="modal-overlay" id="deleteModal">
+  <div class="modal-card sm">
+    <button class="modal-close" id="deleteModalClose">&#10005;</button>
+    <h2 class="modal-title">상품 삭제</h2>
+    <p class="delete-modal-text">정말 삭제하시겠습니까?<br>삭제된 상품은 복구할 수 없습니다.</p>
+    <div class="modal-actions">
+      <button class="btn btn-red" id="confirmDeleteBtn">삭제</button>
+      <button class="btn btn-gray" id="cancelDeleteBtn">취소</button>
+    </div>
+  </div>
+</div>
+
+<!-- ========================================
+     FOOTER
+     ======================================== -->
+<footer class="site-footer">
+  <div class="footer-inner">
+    <p class="footer-copy">&copy; 2026 Magent. All rights reserved.</p>
+  </div>
+</footer>
+
+<!-- ========================================
+     FIREBASE
+     ======================================== -->
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore-compat.js"></script>
+<script src="../js/firebase-init.js"></script>
+<script src="../js/auth.js"></script>
+<script src="../js/db.js"></script>
+<script src="../js/firebase-ui.js"></script>
+
+<!-- ========================================
+     SCRIPTS
+     ======================================== -->
+<script>
+/* Auth Guard */
+(function () {
+  localStorage.setItem('userRole', 'admin');
+  var role = localStorage.getItem('userRole');
+  if (role !== 'admin') {
+    window.location.href = '../index.html';
+    return;
+  }
+})();
+
+/* ---- DATA ---- */
+var productsData = [
+  {
+    id: 1,
+    name: 'AI 첫걸음 코칭',
+    category: '입문',
+    price: 350000,
+    originalPrice: null,
+    description: 'AI 도구 활용의 기본기를 다지는 입문 과정입니다.',
+    status: '판매중',
+    visible: true,
+    createdAt: '2025.06.01'
+  },
+  {
+    id: 2,
+    name: '1:1 맞춤 코칭',
+    category: '성장',
+    price: 890000,
+    originalPrice: 1200000,
+    description: '개인 맞춤형 1:1 코칭 프로그램으로 실무 역량을 키웁니다.',
+    status: '판매중',
+    visible: true,
+    createdAt: '2025.07.15'
+  },
+  {
+    id: 3,
+    name: 'AI 출간작가 과정',
+    category: '성장',
+    price: 1200000,
+    originalPrice: null,
+    description: 'AI를 활용한 출판 및 콘텐츠 제작 전문 과정입니다.',
+    status: '판매중',
+    visible: true,
+    createdAt: '2025.08.20'
+  },
+  {
+    id: 4,
+    name: '프리미엄 올인원',
+    category: '프리미엄',
+    price: 2900000,
+    originalPrice: 3440000,
+    description: '모든 코칭 과정이 포함된 프리미엄 올인원 패키지입니다.',
+    status: '판매중',
+    visible: true,
+    createdAt: '2025.09.01'
+  }
+];
+
+var nextId = 5;
+var currentCatFilter = 'all';
+var currentStatusFilter = 'all';
+var deleteTargetId = null;
+
+function formatPrice(n) {
+  return '\u20A9' + n.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+}
+
+function getCategoryClass(cat) {
+  if (cat === '입문') return 'beginner';
+  if (cat === '성장') return 'growth';
+  if (cat === '프리미엄') return 'premium';
+  return '';
+}
+
+function getStatusClass(st) {
+  if (st === '판매중') return 'selling';
+  if (st === '품절') return 'soldout';
+  if (st === '단종') return 'discontinued';
+  return '';
+}
+
+function getFilteredProducts() {
+  return productsData.filter(function(p) {
+    var catMatch = currentCatFilter === 'all' || p.category === currentCatFilter;
+    var statusMatch = currentStatusFilter === 'all' || p.status === currentStatusFilter;
+    return catMatch && statusMatch;
+  });
+}
+
+function renderProducts() {
+  var data = getFilteredProducts();
+  document.getElementById('resultsCount').textContent = '총 ' + data.length + '개 상품';
+
+  var grid = document.getElementById('productsGrid');
+  var html = '';
+
+  data.forEach(function(p) {
+    html += '<div class="product-card" data-id="' + p.id + '">';
+    html += '<div class="product-image">';
+    html += '<svg viewBox="0 0 24 24"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>';
+    html += '</div>';
+    html += '<div class="product-info">';
+    html += '<div class="product-name">' + p.name + '</div>';
+    html += '<div class="product-meta">';
+    html += '<span class="category-badge ' + getCategoryClass(p.category) + '">' + p.category + '</span>';
+    html += '<span class="product-status ' + getStatusClass(p.status) + '">' + p.status + '</span>';
+    html += '</div>';
+    html += '<div class="product-price">';
+    html += '<span class="price-current">' + formatPrice(p.price) + '</span>';
+    if (p.originalPrice) {
+      html += '<span class="price-original">' + formatPrice(p.originalPrice) + '</span>';
+    }
+    html += '</div>';
+    html += '<div class="product-detail-row">';
+    html += '<div class="toggle-wrap">';
+    html += '<span class="toggle-label">노출</span>';
+    html += '<button type="button" class="toggle ' + (p.visible ? 'on' : '') + '" data-toggle-id="' + p.id + '"></button>';
+    html += '</div>';
+    html += '<span>등록일: ' + p.createdAt + '</span>';
+    html += '</div>';
+    html += '<div class="product-actions">';
+    html += '<button class="btn btn-gray btn-sm edit-btn" data-id="' + p.id + '">수정</button>';
+    html += '<button class="btn btn-red btn-sm delete-btn" data-id="' + p.id + '">삭제</button>';
+    html += '</div>';
+    html += '</div>';
+    html += '</div>';
+  });
+
+  grid.innerHTML = html;
+}
+
+renderProducts();
+
+/* ---- FILTERS ---- */
+document.getElementById('categoryFilter').addEventListener('click', function(e) {
+  var tab = e.target.closest('.pill-tab');
+  if (!tab) return;
+  this.querySelectorAll('.pill-tab').forEach(function(t) { t.classList.remove('active'); });
+  tab.classList.add('active');
+  currentCatFilter = tab.getAttribute('data-cat');
+  renderProducts();
+});
+
+document.getElementById('statusFilter').addEventListener('click', function(e) {
+  var tab = e.target.closest('.pill-tab');
+  if (!tab) return;
+  this.querySelectorAll('.pill-tab').forEach(function(t) { t.classList.remove('active'); });
+  tab.classList.add('active');
+  currentStatusFilter = tab.getAttribute('data-status');
+  renderProducts();
+});
+
+/* ---- TOGGLE ---- */
+document.getElementById('productsGrid').addEventListener('click', function(e) {
+  var toggleBtn = e.target.closest('.toggle[data-toggle-id]');
+  if (toggleBtn) {
+    var id = parseInt(toggleBtn.getAttribute('data-toggle-id'));
+    var product = productsData.find(function(p) { return p.id === id; });
+    if (product) {
+      product.visible = !product.visible;
+      toggleBtn.classList.toggle('on', product.visible);
+    }
+    return;
+  }
+
+  var editBtn = e.target.closest('.edit-btn');
+  if (editBtn) {
+    var eid = parseInt(editBtn.getAttribute('data-id'));
+    openEditModal(eid);
+    return;
+  }
+
+  var deleteBtn = e.target.closest('.delete-btn');
+  if (deleteBtn) {
+    deleteTargetId = parseInt(deleteBtn.getAttribute('data-id'));
+    document.getElementById('deleteModal').classList.add('open');
+    return;
+  }
+});
+
+/* ---- PRODUCT MODAL ---- */
+var productModal = document.getElementById('productModal');
+var formToggle = document.getElementById('prodVisible');
+var formToggleState = true;
+
+formToggle.addEventListener('click', function() {
+  formToggleState = !formToggleState;
+  this.classList.toggle('on', formToggleState);
+});
+
+function resetForm() {
+  document.getElementById('editProductId').value = '';
+  document.getElementById('prodName').value = '';
+  document.getElementById('prodCategory').value = '입문';
+  document.getElementById('prodPrice').value = '';
+  document.getElementById('prodOriginalPrice').value = '';
+  document.getElementById('prodDesc').value = '';
+  document.getElementById('prodStatus').value = '판매중';
+  formToggleState = true;
+  formToggle.classList.add('on');
+}
+
+document.getElementById('addProductBtn').addEventListener('click', function() {
+  resetForm();
+  document.getElementById('productModalTitle').textContent = '새 상품 추가';
+  document.getElementById('productSubmitBtn').textContent = '등록';
+  productModal.classList.add('open');
+});
+
+function openEditModal(id) {
+  var product = productsData.find(function(p) { return p.id === id; });
+  if (!product) return;
+
+  document.getElementById('editProductId').value = id;
+  document.getElementById('prodName').value = product.name;
+  document.getElementById('prodCategory').value = product.category;
+  document.getElementById('prodPrice').value = product.price;
+  document.getElementById('prodOriginalPrice').value = product.originalPrice || '';
+  document.getElementById('prodDesc').value = product.description;
+  document.getElementById('prodStatus').value = product.status;
+  formToggleState = product.visible;
+  formToggle.classList.toggle('on', formToggleState);
+
+  document.getElementById('productModalTitle').textContent = '상품 수정';
+  document.getElementById('productSubmitBtn').textContent = '저장';
+  productModal.classList.add('open');
+}
+
+function closeProductModal() {
+  productModal.classList.remove('open');
+}
+
+document.getElementById('productModalClose').addEventListener('click', closeProductModal);
+document.getElementById('productCancelBtn').addEventListener('click', closeProductModal);
+productModal.addEventListener('click', function(e) {
+  if (e.target === this) closeProductModal();
+});
+
+document.getElementById('productForm').addEventListener('submit', function(e) {
+  e.preventDefault();
+  var editId = document.getElementById('editProductId').value;
+  var name = document.getElementById('prodName').value.trim();
+  var category = document.getElementById('prodCategory').value;
+  var price = parseInt(document.getElementById('prodPrice').value) || 0;
+  var originalPrice = parseInt(document.getElementById('prodOriginalPrice').value) || null;
+  var description = document.getElementById('prodDesc').value.trim();
+  var status = document.getElementById('prodStatus').value;
+
+  if (!name || !price) return;
+
+  if (editId) {
+    var product = productsData.find(function(p) { return p.id === parseInt(editId); });
+    if (product) {
+      product.name = name;
+      product.category = category;
+      product.price = price;
+      product.originalPrice = originalPrice;
+      product.description = description;
+      product.status = status;
+      product.visible = formToggleState;
+    }
+  } else {
+    var today = new Date();
+    var dateStr = today.getFullYear() + '.' + String(today.getMonth() + 1).padStart(2, '0') + '.' + String(today.getDate()).padStart(2, '0');
+    productsData.push({
+      id: nextId++,
+      name: name,
+      category: category,
+      price: price,
+      originalPrice: originalPrice,
+      description: description,
+      status: status,
+      visible: formToggleState,
+      createdAt: dateStr
+    });
+  }
+
+  closeProductModal();
+  renderProducts();
+});
+
+/* ---- DELETE MODAL ---- */
+var deleteModal = document.getElementById('deleteModal');
+
+function closeDeleteModal() {
+  deleteModal.classList.remove('open');
+  deleteTargetId = null;
+}
+
+document.getElementById('deleteModalClose').addEventListener('click', closeDeleteModal);
+document.getElementById('cancelDeleteBtn').addEventListener('click', closeDeleteModal);
+deleteModal.addEventListener('click', function(e) {
+  if (e.target === this) closeDeleteModal();
+});
+
+document.getElementById('confirmDeleteBtn').addEventListener('click', function() {
+  if (deleteTargetId !== null) {
+    productsData = productsData.filter(function(p) { return p.id !== deleteTargetId; });
+    renderProducts();
+  }
+  closeDeleteModal();
+});
+
+/* Mobile hamburger */
+(function () {
+  var hamburger = document.getElementById('navHamburger');
+  var navLinks = document.getElementById('navLinks');
+  if (hamburger) {
+    hamburger.addEventListener('click', function () {
+      navLinks.classList.toggle('mobile-open');
+    });
+  }
+})();
+</script>
+</body>
+</html>

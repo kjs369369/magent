@@ -1,0 +1,1291 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>로그인 - Magent</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@200;300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+  }
+
+  html {
+    scroll-behavior: smooth;
+  }
+
+  html, body {
+    width: 100%;
+    min-height: 100vh;
+    background: #000;
+    font-family: 'Noto Sans KR', 'Helvetica Neue', Helvetica, Arial, sans-serif;
+    color: #fff;
+  }
+
+  /* ========================================
+     NAVIGATION BAR
+     ======================================== */
+
+  .site-nav {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    z-index: 50;
+    padding: 0 clamp(24px, 5vw, 80px);
+    height: 64px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: rgba(0, 0, 0, 0.8);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+  }
+
+  .nav-logo {
+    font-size: 1.1rem;
+    font-weight: 300;
+    letter-spacing: 0.12em;
+    color: rgba(255, 255, 255, 0.85);
+    text-decoration: none;
+    text-transform: uppercase;
+  }
+
+  .nav-logo .accent {
+    color: #D4A853;
+  }
+
+  .nav-links {
+    display: flex;
+    align-items: center;
+    gap: 32px;
+    list-style: none;
+  }
+
+  .nav-links a {
+    font-size: 0.8rem;
+    font-weight: 400;
+    letter-spacing: 0.08em;
+    color: rgba(255, 255, 255, 0.6);
+    text-decoration: none;
+    transition: color 0.3s ease;
+  }
+
+  .nav-links a:hover {
+    color: #D4A853;
+  }
+
+  .nav-cta {
+    padding: 8px 20px;
+    border: 1px solid #D4A853;
+    border-radius: 100px;
+    color: #D4A853 !important;
+    font-weight: 500 !important;
+    transition: background 0.3s ease, color 0.3s ease !important;
+  }
+
+  .nav-cta:hover {
+    background: #D4A853;
+    color: #000 !important;
+  }
+
+  .nav-hamburger {
+    display: none;
+    flex-direction: column;
+    gap: 5px;
+    cursor: pointer;
+    padding: 4px;
+  }
+
+  .nav-hamburger span {
+    width: 22px;
+    height: 1.5px;
+    background: rgba(255, 255, 255, 0.7);
+    transition: transform 0.3s ease, opacity 0.3s ease;
+  }
+
+  @media (max-width: 768px) {
+    .nav-links {
+      display: none;
+    }
+    .nav-hamburger {
+      display: flex;
+    }
+    .nav-links.mobile-open {
+      display: flex;
+      flex-direction: column;
+      position: absolute;
+      top: 64px;
+      left: 0;
+      width: 100%;
+      background: rgba(0, 0, 0, 0.95);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      padding: 24px;
+      gap: 20px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+    }
+    .nav-links.mobile-open a {
+      font-size: 1rem;
+    }
+  }
+
+  /* ========================================
+     PAGE CONTENT
+     ======================================== */
+
+  .page-content {
+    padding-top: 64px;
+    min-height: calc(100vh - 64px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 64px 24px 60px;
+  }
+
+  /* ========================================
+     AUTH CARD
+     ======================================== */
+
+  .auth-card {
+    width: 100%;
+    max-width: 480px;
+    background: rgba(255, 255, 255, 0.02);
+    border: 1px solid rgba(255, 255, 255, 0.06);
+    border-radius: 20px;
+    padding: clamp(32px, 5vw, 48px);
+  }
+
+  /* Tab Switcher */
+  .auth-tabs {
+    display: flex;
+    gap: 32px;
+    margin-bottom: 40px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  }
+
+  .auth-tab {
+    position: relative;
+    padding: 0 0 16px;
+    font-size: 1rem;
+    font-weight: 500;
+    color: rgba(255, 255, 255, 0.35);
+    cursor: pointer;
+    transition: color 0.3s ease;
+    background: none;
+    border: none;
+    font-family: inherit;
+    letter-spacing: 0.02em;
+  }
+
+  .auth-tab:hover {
+    color: rgba(255, 255, 255, 0.6);
+  }
+
+  .auth-tab.active {
+    color: #D4A853;
+  }
+
+  .auth-tab.active::after {
+    content: '';
+    position: absolute;
+    bottom: -1px;
+    left: 0;
+    width: 100%;
+    height: 2px;
+    background: #D4A853;
+    border-radius: 1px;
+  }
+
+  /* Label & Title */
+  .auth-label {
+    font-size: 0.7rem;
+    font-weight: 600;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: #D4A853;
+    margin-bottom: 8px;
+  }
+
+  .auth-title {
+    font-size: clamp(1.6rem, 4vw, 2rem);
+    font-weight: 300;
+    color: rgba(255, 255, 255, 0.9);
+    margin-bottom: 32px;
+    line-height: 1.3;
+  }
+
+  /* Form Groups */
+  .auth-form-group {
+    margin-bottom: 18px;
+  }
+
+  .auth-form-group label {
+    display: block;
+    font-size: 0.82rem;
+    font-weight: 400;
+    color: rgba(255, 255, 255, 0.5);
+    margin-bottom: 8px;
+    letter-spacing: 0.02em;
+  }
+
+  .auth-input-wrap {
+    position: relative;
+  }
+
+  .auth-input-wrap input {
+    width: 100%;
+    height: 52px;
+    padding: 0 16px;
+    font-size: 0.92rem;
+    font-weight: 400;
+    font-family: inherit;
+    color: rgba(255, 255, 255, 0.9);
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 12px;
+    outline: none;
+    transition: border-color 0.3s ease, background 0.3s ease;
+  }
+
+  .auth-input-wrap input:focus {
+    border-color: #D4A853;
+    background: rgba(255, 255, 255, 0.07);
+  }
+
+  .auth-input-wrap input::placeholder {
+    color: rgba(255, 255, 255, 0.25);
+  }
+
+  /* Password toggle */
+  .password-toggle {
+    position: absolute;
+    right: 14px;
+    top: 50%;
+    transform: translateY(-50%);
+    background: none;
+    border: none;
+    cursor: pointer;
+    padding: 4px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .password-toggle svg {
+    width: 20px;
+    height: 20px;
+    stroke: rgba(255, 255, 255, 0.3);
+    fill: none;
+    stroke-width: 1.5;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    transition: stroke 0.3s ease;
+  }
+
+  .password-toggle:hover svg {
+    stroke: rgba(255, 255, 255, 0.6);
+  }
+
+  .auth-input-wrap input[type="password"] + .password-toggle .eye-off,
+  .auth-input-wrap input[type="text"] + .password-toggle .eye-on {
+    display: none;
+  }
+
+  /* Forgot password link */
+  .auth-forgot {
+    display: block;
+    text-align: right;
+    font-size: 0.8rem;
+    font-weight: 400;
+    color: rgba(255, 255, 255, 0.4);
+    text-decoration: none;
+    margin-top: 8px;
+    margin-bottom: 8px;
+    transition: color 0.3s ease;
+    cursor: pointer;
+    background: none;
+    border: none;
+    font-family: inherit;
+    margin-left: auto;
+  }
+
+  .auth-forgot:hover {
+    color: #D4A853;
+  }
+
+  /* Checkbox */
+  .auth-checkbox-wrap {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    margin-bottom: 24px;
+    cursor: pointer;
+    user-select: none;
+  }
+
+  .auth-checkbox-wrap input[type="checkbox"] {
+    display: none;
+  }
+
+  .auth-checkbox-box {
+    width: 22px;
+    height: 22px;
+    min-width: 22px;
+    border: 1.5px solid rgba(255, 255, 255, 0.15);
+    border-radius: 6px;
+    background: rgba(255, 255, 255, 0.03);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: border-color 0.3s ease, background 0.3s ease;
+    margin-top: 1px;
+  }
+
+  .auth-checkbox-box svg {
+    width: 13px;
+    height: 13px;
+    stroke: #D4A853;
+    fill: none;
+    stroke-width: 2.5;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    opacity: 0;
+    transition: opacity 0.2s ease;
+  }
+
+  .auth-checkbox-wrap input:checked + .auth-checkbox-box {
+    border-color: #D4A853;
+    background: rgba(212, 168, 83, 0.15);
+  }
+
+  .auth-checkbox-wrap input:checked + .auth-checkbox-box svg {
+    opacity: 1;
+  }
+
+  .auth-checkbox-label {
+    font-size: 0.85rem;
+    font-weight: 400;
+    color: rgba(255, 255, 255, 0.55);
+    line-height: 1.5;
+  }
+
+  .auth-checkbox-label a {
+    color: #D4A853;
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
+
+  /* Submit button */
+  .auth-submit {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    height: 52px;
+    font-size: 1rem;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    border-radius: 100px;
+    border: none;
+    background: #D4A853;
+    color: #000;
+    cursor: pointer;
+    transition: background 0.3s ease, transform 0.2s ease, opacity 0.3s ease;
+    font-family: inherit;
+    position: relative;
+  }
+
+  .auth-submit:hover {
+    background: #e0b96a;
+    transform: translateY(-2px);
+  }
+
+  .auth-submit:active {
+    transform: translateY(0);
+  }
+
+  .auth-submit:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+    transform: none;
+  }
+
+  .auth-submit .btn-text {
+    transition: opacity 0.2s ease;
+  }
+
+  .auth-submit.loading .btn-text {
+    opacity: 0;
+  }
+
+  .auth-submit .btn-spinner {
+    position: absolute;
+    width: 22px;
+    height: 22px;
+    border: 2px solid rgba(0, 0, 0, 0.15);
+    border-top-color: #000;
+    border-radius: 50%;
+    animation: authSpin 0.7s linear infinite;
+    display: none;
+  }
+
+  .auth-submit.loading .btn-spinner {
+    display: block;
+  }
+
+  @keyframes authSpin {
+    to { transform: rotate(360deg); }
+  }
+
+  /* Error / Success message */
+  .auth-message {
+    display: none;
+    padding: 14px 18px;
+    border-radius: 12px;
+    font-size: 0.85rem;
+    font-weight: 400;
+    line-height: 1.5;
+    margin-bottom: 20px;
+  }
+
+  .auth-message.error {
+    display: block;
+    background: rgba(248, 113, 113, 0.08);
+    border: 1px solid rgba(248, 113, 113, 0.2);
+    color: #f87171;
+  }
+
+  .auth-message.success {
+    display: block;
+    background: rgba(52, 211, 153, 0.08);
+    border: 1px solid rgba(52, 211, 153, 0.2);
+    color: #34d399;
+  }
+
+  /* Divider */
+  .auth-divider {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin: 28px 0;
+  }
+
+  .auth-divider-line {
+    flex: 1;
+    height: 1px;
+    background: rgba(255, 255, 255, 0.06);
+  }
+
+  .auth-divider-text {
+    font-size: 0.8rem;
+    font-weight: 400;
+    color: rgba(255, 255, 255, 0.25);
+    letter-spacing: 0.06em;
+  }
+
+  /* Switch link */
+  .auth-switch {
+    text-align: center;
+    font-size: 0.88rem;
+    font-weight: 400;
+    color: rgba(255, 255, 255, 0.45);
+  }
+
+  .auth-switch a,
+  .auth-switch button {
+    color: #D4A853;
+    text-decoration: none;
+    font-weight: 500;
+    cursor: pointer;
+    background: none;
+    border: none;
+    font-family: inherit;
+    font-size: inherit;
+    transition: color 0.3s ease;
+  }
+
+  .auth-switch a:hover,
+  .auth-switch button:hover {
+    color: #e0b96a;
+  }
+
+  /* Google button */
+  .google-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    width: 100%;
+    padding: 14px 24px;
+    font-size: 0.95rem;
+    font-weight: 500;
+    font-family: inherit;
+    color: #fff;
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 12px;
+    cursor: pointer;
+    transition: background 0.3s ease, border-color 0.3s ease, transform 0.2s ease;
+    margin-bottom: 20px;
+  }
+
+  .google-btn:hover {
+    background: rgba(255, 255, 255, 0.1);
+    border-color: rgba(255, 255, 255, 0.2);
+    transform: translateY(-1px);
+  }
+
+  .google-btn:active {
+    transform: translateY(0);
+  }
+
+  /* Form panels */
+  .auth-panel {
+    display: none;
+  }
+
+  .auth-panel.active {
+    display: block;
+  }
+
+  /* ========================================
+     PASSWORD RESET MODAL
+     ======================================== */
+
+  .modal-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 200;
+    background: rgba(0, 0, 0, 0.7);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.3s ease, visibility 0.3s ease;
+  }
+
+  .modal-overlay.active {
+    opacity: 1;
+    visibility: visible;
+  }
+
+  .modal-card {
+    width: 100%;
+    max-width: 420px;
+    background: rgba(18, 18, 18, 0.98);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 20px;
+    padding: clamp(28px, 4vw, 40px);
+    transform: translateY(20px);
+    transition: transform 0.3s ease;
+  }
+
+  .modal-overlay.active .modal-card {
+    transform: translateY(0);
+  }
+
+  .modal-close {
+    position: absolute;
+    top: 16px;
+    right: 16px;
+    background: none;
+    border: none;
+    cursor: pointer;
+    padding: 4px;
+  }
+
+  .modal-close svg {
+    width: 20px;
+    height: 20px;
+    stroke: rgba(255, 255, 255, 0.4);
+    fill: none;
+    stroke-width: 2;
+    stroke-linecap: round;
+    transition: stroke 0.3s ease;
+  }
+
+  .modal-close:hover svg {
+    stroke: rgba(255, 255, 255, 0.8);
+  }
+
+  .modal-title {
+    font-size: 1.2rem;
+    font-weight: 400;
+    color: rgba(255, 255, 255, 0.9);
+    margin-bottom: 8px;
+  }
+
+  .modal-desc {
+    font-size: 0.85rem;
+    font-weight: 300;
+    color: rgba(255, 255, 255, 0.45);
+    margin-bottom: 24px;
+    line-height: 1.6;
+  }
+
+  .modal-message {
+    display: none;
+    padding: 14px 18px;
+    border-radius: 12px;
+    font-size: 0.85rem;
+    font-weight: 400;
+    line-height: 1.5;
+    margin-bottom: 16px;
+  }
+
+  .modal-message.success {
+    display: block;
+    background: rgba(52, 211, 153, 0.08);
+    border: 1px solid rgba(52, 211, 153, 0.2);
+    color: #34d399;
+  }
+
+  .modal-message.error {
+    display: block;
+    background: rgba(248, 113, 113, 0.08);
+    border: 1px solid rgba(248, 113, 113, 0.2);
+    color: #f87171;
+  }
+
+  /* ========================================
+     FOOTER
+     ======================================== */
+
+  .site-footer {
+    padding: 40px clamp(24px, 5vw, 80px);
+    border-top: 1px solid rgba(255, 255, 255, 0.06);
+    background: #000;
+  }
+
+  .footer-inner {
+    max-width: 1200px;
+    margin: 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 16px;
+  }
+
+  .footer-copy {
+    font-size: 0.75rem;
+    font-weight: 300;
+    color: rgba(255, 255, 255, 0.3);
+    letter-spacing: 0.04em;
+  }
+
+  .footer-links {
+    display: flex;
+    gap: 24px;
+    list-style: none;
+  }
+
+  .footer-links a {
+    font-size: 0.75rem;
+    font-weight: 400;
+    color: rgba(255, 255, 255, 0.3);
+    text-decoration: none;
+    transition: color 0.3s ease;
+    letter-spacing: 0.04em;
+  }
+
+  .footer-links a:hover {
+    color: #D4A853;
+  }
+
+  @media (max-width: 680px) {
+    .footer-inner {
+      flex-direction: column;
+      text-align: center;
+    }
+  }
+
+  /* ========================================
+     RESPONSIVE AUTH
+     ======================================== */
+
+  @media (max-width: 520px) {
+    .auth-card {
+      border: none;
+      background: transparent;
+      padding: clamp(24px, 4vw, 32px) 0;
+    }
+  }
+</style>
+</head>
+<body>
+
+<!-- ========================================
+     NAVIGATION BAR
+     ======================================== -->
+<nav class="site-nav">
+  <a href="../index.html" class="nav-logo">M<span class="accent">agent</span></a>
+  <ul class="nav-links" id="navLinks">
+    <li><a href="../index.html">홈</a></li>
+    <li><a href="../index.html#services">서비스</a></li>
+    <li><a href="../products/">상품</a></li>
+    <li><a href="../index.html#contact" class="nav-cta">상담 신청</a></li>
+  </ul>
+  <div class="nav-hamburger" id="navHamburger" aria-label="메뉴 열기" role="button" tabindex="0">
+    <span></span>
+    <span></span>
+    <span></span>
+  </div>
+</nav>
+
+<!-- ========================================
+     PAGE CONTENT
+     ======================================== -->
+<div class="page-content">
+
+  <div class="auth-card">
+
+    <!-- Tab Switcher -->
+    <div class="auth-tabs">
+      <button class="auth-tab active" data-tab="login">로그인</button>
+      <button class="auth-tab" data-tab="signup">회원가입</button>
+    </div>
+
+    <!-- ========== LOGIN PANEL ========== -->
+    <div class="auth-panel active" id="loginPanel">
+      <p class="auth-label">WELCOME BACK</p>
+      <h1 class="auth-title">로그인</h1>
+
+      <div class="auth-message" id="loginMessage"></div>
+
+      <form id="loginForm" novalidate>
+        <div class="auth-form-group">
+          <label for="loginEmail">이메일</label>
+          <div class="auth-input-wrap">
+            <input type="email" id="loginEmail" placeholder="이메일 주소" autocomplete="email" required>
+          </div>
+        </div>
+
+        <div class="auth-form-group">
+          <label for="loginPassword">비밀번호</label>
+          <div class="auth-input-wrap">
+            <input type="password" id="loginPassword" placeholder="비밀번호" autocomplete="current-password" required>
+            <button type="button" class="password-toggle" aria-label="비밀번호 표시">
+              <svg class="eye-on" viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+              <svg class="eye-off" viewBox="0 0 24 24"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg>
+            </button>
+          </div>
+          <button type="button" class="auth-forgot" id="forgotPasswordBtn">비밀번호를 잊으셨나요?</button>
+        </div>
+
+        <button type="submit" class="auth-submit" id="loginSubmit">
+          <span class="btn-text">로그인</span>
+          <span class="btn-spinner"></span>
+        </button>
+      </form>
+
+      <div class="auth-divider">
+        <span class="auth-divider-line"></span>
+        <span class="auth-divider-text">또는</span>
+        <span class="auth-divider-line"></span>
+      </div>
+
+      <button type="button" class="google-btn" id="googleLoginBtn">
+        <svg viewBox="0 0 24 24" width="20" height="20">
+          <path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92a5.06 5.06 0 0 1-2.2 3.32v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.1z" fill="#4285F4"/>
+          <path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853"/>
+          <path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z" fill="#FBBC05"/>
+          <path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" fill="#EA4335"/>
+        </svg>
+        Google로 로그인
+      </button>
+
+      <p class="auth-switch">
+        계정이 없으신가요? <button type="button" data-switch="signup">회원가입</button>
+      </p>
+    </div>
+
+    <!-- ========== SIGNUP PANEL ========== -->
+    <div class="auth-panel" id="signupPanel">
+      <p class="auth-label">GET STARTED</p>
+      <h1 class="auth-title">회원가입</h1>
+
+      <div class="auth-message" id="signupMessage"></div>
+
+      <form id="signupForm" novalidate>
+        <div class="auth-form-group">
+          <label for="signupName">이름</label>
+          <div class="auth-input-wrap">
+            <input type="text" id="signupName" placeholder="이름" autocomplete="name" required>
+          </div>
+        </div>
+
+        <div class="auth-form-group">
+          <label for="signupEmail">이메일</label>
+          <div class="auth-input-wrap">
+            <input type="email" id="signupEmail" placeholder="이메일 주소" autocomplete="email" required>
+          </div>
+        </div>
+
+        <div class="auth-form-group">
+          <label for="signupPhone">연락처 <span style="color: rgba(255,255,255,0.25); font-weight: 300;">(선택)</span></label>
+          <div class="auth-input-wrap">
+            <input type="tel" id="signupPhone" placeholder="연락처 (선택)" autocomplete="tel">
+          </div>
+        </div>
+
+        <div class="auth-form-group">
+          <label for="signupPassword">비밀번호</label>
+          <div class="auth-input-wrap">
+            <input type="password" id="signupPassword" placeholder="비밀번호 (6자 이상)" autocomplete="new-password" required>
+            <button type="button" class="password-toggle" aria-label="비밀번호 표시">
+              <svg class="eye-on" viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+              <svg class="eye-off" viewBox="0 0 24 24"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg>
+            </button>
+          </div>
+        </div>
+
+        <div class="auth-form-group">
+          <label for="signupPasswordConfirm">비밀번호 확인</label>
+          <div class="auth-input-wrap">
+            <input type="password" id="signupPasswordConfirm" placeholder="비밀번호 확인" autocomplete="new-password" required>
+            <button type="button" class="password-toggle" aria-label="비밀번호 표시">
+              <svg class="eye-on" viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+              <svg class="eye-off" viewBox="0 0 24 24"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg>
+            </button>
+          </div>
+        </div>
+
+        <label class="auth-checkbox-wrap">
+          <input type="checkbox" id="signupAgree" required>
+          <span class="auth-checkbox-box">
+            <svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
+          </span>
+          <span class="auth-checkbox-label"><a href="#" onclick="return false;">개인정보 처리방침</a>에 동의합니다</span>
+        </label>
+
+        <button type="submit" class="auth-submit" id="signupSubmit">
+          <span class="btn-text">회원가입</span>
+          <span class="btn-spinner"></span>
+        </button>
+      </form>
+
+      <div class="auth-divider">
+        <span class="auth-divider-line"></span>
+        <span class="auth-divider-text">또는</span>
+        <span class="auth-divider-line"></span>
+      </div>
+
+      <button type="button" class="google-btn" id="googleSignupBtn">
+        <svg viewBox="0 0 24 24" width="20" height="20">
+          <path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92a5.06 5.06 0 0 1-2.2 3.32v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.1z" fill="#4285F4"/>
+          <path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853"/>
+          <path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z" fill="#FBBC05"/>
+          <path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" fill="#EA4335"/>
+        </svg>
+        Google로 회원가입
+      </button>
+
+      <p class="auth-switch">
+        이미 계정이 있으신가요? <button type="button" data-switch="login">로그인</button>
+      </p>
+    </div>
+
+  </div>
+
+</div>
+
+<!-- ========================================
+     PASSWORD RESET MODAL
+     ======================================== -->
+<div class="modal-overlay" id="resetModal">
+  <div class="modal-card" style="position: relative;">
+    <button class="modal-close" id="resetModalClose" aria-label="닫기">
+      <svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+    </button>
+    <h2 class="modal-title">비밀번호 재설정</h2>
+    <p class="modal-desc">가입하신 이메일 주소를 입력하시면<br>비밀번호 재설정 메일을 보내드립니다.</p>
+
+    <div class="modal-message" id="resetMessage"></div>
+
+    <form id="resetForm" novalidate>
+      <div class="auth-form-group">
+        <div class="auth-input-wrap">
+          <input type="email" id="resetEmail" placeholder="이메일 주소" autocomplete="email" required>
+        </div>
+      </div>
+      <button type="submit" class="auth-submit" id="resetSubmit" style="margin-top: 8px;">
+        <span class="btn-text">재설정 메일 발송</span>
+        <span class="btn-spinner"></span>
+      </button>
+    </form>
+  </div>
+</div>
+
+<!-- ========================================
+     FOOTER
+     ======================================== -->
+<footer class="site-footer">
+  <div class="footer-inner">
+    <p class="footer-copy">&copy; 2026 Magent. All rights reserved.</p>
+    <ul class="footer-links">
+      <li><a href="../index.html#mission">미션</a></li>
+      <li><a href="../index.html#services">서비스</a></li>
+      <li><a href="../index.html#contact">상담</a></li>
+    </ul>
+  </div>
+</footer>
+
+<!-- ========================================
+     FIREBASE SCRIPTS
+     ======================================== -->
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore-compat.js"></script>
+<script src="../js/firebase-init.js"></script>
+<script src="../js/auth.js"></script>
+<script src="../js/db.js"></script>
+<script src="../js/firebase-ui.js"></script>
+
+<!-- ========================================
+     PAGE SCRIPTS
+     ======================================== -->
+<script>
+(function () {
+  /* ========================================
+     NAV HAMBURGER
+     ======================================== */
+  var hamburger = document.getElementById('navHamburger');
+  var navLinks = document.getElementById('navLinks');
+  if (hamburger) {
+    hamburger.addEventListener('click', function () {
+      navLinks.classList.toggle('mobile-open');
+    });
+    hamburger.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        navLinks.classList.toggle('mobile-open');
+      }
+    });
+  }
+  if (navLinks) {
+    navLinks.querySelectorAll('a').forEach(function (link) {
+      link.addEventListener('click', function () {
+        navLinks.classList.remove('mobile-open');
+      });
+    });
+  }
+
+  /* ========================================
+     TAB SWITCHING
+     ======================================== */
+  var tabs = document.querySelectorAll('.auth-tab');
+  var panels = document.querySelectorAll('.auth-panel');
+  var switchBtns = document.querySelectorAll('[data-switch]');
+
+  function switchTab(tabName) {
+    tabs.forEach(function (t) {
+      t.classList.toggle('active', t.getAttribute('data-tab') === tabName);
+    });
+    panels.forEach(function (p) {
+      p.classList.remove('active');
+    });
+    document.getElementById(tabName + 'Panel').classList.add('active');
+    // Clear messages
+    document.getElementById('loginMessage').className = 'auth-message';
+    document.getElementById('loginMessage').textContent = '';
+    document.getElementById('signupMessage').className = 'auth-message';
+    document.getElementById('signupMessage').textContent = '';
+  }
+
+  tabs.forEach(function (tab) {
+    tab.addEventListener('click', function () {
+      switchTab(this.getAttribute('data-tab'));
+    });
+  });
+
+  switchBtns.forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      switchTab(this.getAttribute('data-switch'));
+    });
+  });
+
+  // Check URL hash for tab
+  if (window.location.hash === '#signup') {
+    switchTab('signup');
+  }
+
+  /* ========================================
+     PASSWORD VISIBILITY TOGGLE
+     ======================================== */
+  document.querySelectorAll('.password-toggle').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      var input = this.previousElementSibling;
+      if (input.type === 'password') {
+        input.type = 'text';
+      } else {
+        input.type = 'password';
+      }
+    });
+  });
+
+  /* ========================================
+     FIREBASE ERROR TRANSLATION
+     ======================================== */
+  function translateFirebaseError(code) {
+    var errors = {
+      'auth/email-already-in-use': '이미 사용 중인 이메일입니다.',
+      'auth/invalid-email': '올바른 이메일 형식이 아닙니다.',
+      'auth/user-not-found': '등록되지 않은 이메일입니다.',
+      'auth/wrong-password': '비밀번호가 올바르지 않습니다.',
+      'auth/weak-password': '비밀번호는 6자 이상이어야 합니다.',
+      'auth/too-many-requests': '잠시 후 다시 시도해주세요.',
+      'auth/invalid-credential': '이메일 또는 비밀번호를 확인해주세요.',
+      'auth/network-request-failed': '네트워크 연결을 확인해주세요.',
+      'auth/user-disabled': '비활성화된 계정입니다. 관리자에게 문의해주세요.'
+    };
+    return errors[code] || '오류가 발생했습니다. 다시 시도해주세요.';
+  }
+
+  function showMessage(el, text, type) {
+    el.textContent = text;
+    el.className = 'auth-message ' + type;
+  }
+
+  function setLoading(btn, loading) {
+    if (loading) {
+      btn.classList.add('loading');
+      btn.disabled = true;
+    } else {
+      btn.classList.remove('loading');
+      btn.disabled = false;
+    }
+  }
+
+  /* ========================================
+     LOGIN FORM
+     ======================================== */
+  var loginForm = document.getElementById('loginForm');
+  var loginMessage = document.getElementById('loginMessage');
+  var loginSubmit = document.getElementById('loginSubmit');
+
+  loginForm.addEventListener('submit', async function (e) {
+    e.preventDefault();
+    loginMessage.className = 'auth-message';
+    loginMessage.textContent = '';
+
+    var email = document.getElementById('loginEmail').value.trim();
+    var password = document.getElementById('loginPassword').value;
+
+    if (!email || !password) {
+      showMessage(loginMessage, '이메일과 비밀번호를 입력해주세요.', 'error');
+      return;
+    }
+
+    setLoading(loginSubmit, true);
+
+    try {
+      var result = await signIn(email, password);
+      setLoading(loginSubmit, false);
+
+      if (result.success) {
+        var redirect = new URLSearchParams(window.location.search).get('redirect') || '../index.html';
+        window.location.href = redirect;
+      } else {
+        showMessage(loginMessage, translateFirebaseError(result.code), 'error');
+      }
+    } catch (err) {
+      setLoading(loginSubmit, false);
+      showMessage(loginMessage, translateFirebaseError(err.code || ''), 'error');
+    }
+  });
+
+  /* ========================================
+     SIGNUP FORM
+     ======================================== */
+  var signupForm = document.getElementById('signupForm');
+  var signupMessage = document.getElementById('signupMessage');
+  var signupSubmit = document.getElementById('signupSubmit');
+
+  signupForm.addEventListener('submit', async function (e) {
+    e.preventDefault();
+    signupMessage.className = 'auth-message';
+    signupMessage.textContent = '';
+
+    var name = document.getElementById('signupName').value.trim();
+    var email = document.getElementById('signupEmail').value.trim();
+    var phone = document.getElementById('signupPhone').value.trim();
+    var password = document.getElementById('signupPassword').value;
+    var passwordConfirm = document.getElementById('signupPasswordConfirm').value;
+    var agree = document.getElementById('signupAgree').checked;
+
+    if (!name) {
+      showMessage(signupMessage, '이름을 입력해주세요.', 'error');
+      return;
+    }
+    if (!email) {
+      showMessage(signupMessage, '이메일을 입력해주세요.', 'error');
+      return;
+    }
+    if (!password) {
+      showMessage(signupMessage, '비밀번호를 입력해주세요.', 'error');
+      return;
+    }
+    if (password.length < 6) {
+      showMessage(signupMessage, '비밀번호는 6자 이상이어야 합니다.', 'error');
+      return;
+    }
+    if (password !== passwordConfirm) {
+      showMessage(signupMessage, '비밀번호가 일치하지 않습니다.', 'error');
+      return;
+    }
+    if (!agree) {
+      showMessage(signupMessage, '개인정보 처리방침에 동의해주세요.', 'error');
+      return;
+    }
+
+    setLoading(signupSubmit, true);
+
+    try {
+      var result = await signUp(email, password, name, phone);
+      setLoading(signupSubmit, false);
+
+      if (result.success) {
+        showMessage(signupMessage, '회원가입이 완료되었습니다! 잠시 후 이동합니다...', 'success');
+        setTimeout(function () {
+          window.location.href = '../index.html';
+        }, 1500);
+      } else {
+        showMessage(signupMessage, translateFirebaseError(result.code), 'error');
+      }
+    } catch (err) {
+      setLoading(signupSubmit, false);
+      showMessage(signupMessage, translateFirebaseError(err.code || ''), 'error');
+    }
+  });
+
+  /* ========================================
+     PASSWORD RESET MODAL
+     ======================================== */
+  var resetModal = document.getElementById('resetModal');
+  var resetForm = document.getElementById('resetForm');
+  var resetMessage = document.getElementById('resetMessage');
+  var resetSubmit = document.getElementById('resetSubmit');
+  var forgotBtn = document.getElementById('forgotPasswordBtn');
+  var resetClose = document.getElementById('resetModalClose');
+
+  forgotBtn.addEventListener('click', function () {
+    resetModal.classList.add('active');
+    resetMessage.className = 'modal-message';
+    resetMessage.textContent = '';
+    document.getElementById('resetEmail').value = document.getElementById('loginEmail').value || '';
+    document.getElementById('resetEmail').focus();
+  });
+
+  resetClose.addEventListener('click', function () {
+    resetModal.classList.remove('active');
+  });
+
+  resetModal.addEventListener('click', function (e) {
+    if (e.target === resetModal) {
+      resetModal.classList.remove('active');
+    }
+  });
+
+  resetForm.addEventListener('submit', async function (e) {
+    e.preventDefault();
+    resetMessage.className = 'modal-message';
+    resetMessage.textContent = '';
+
+    var email = document.getElementById('resetEmail').value.trim();
+    if (!email) {
+      resetMessage.textContent = '이메일을 입력해주세요.';
+      resetMessage.className = 'modal-message error';
+      return;
+    }
+
+    setLoading(resetSubmit, true);
+
+    try {
+      await firebase.auth().sendPasswordResetEmail(email);
+      setLoading(resetSubmit, false);
+      resetMessage.textContent = '재설정 메일이 발송되었습니다. 이메일을 확인해주세요.';
+      resetMessage.className = 'modal-message success';
+    } catch (err) {
+      setLoading(resetSubmit, false);
+      resetMessage.textContent = translateFirebaseError(err.code || '');
+      resetMessage.className = 'modal-message error';
+    }
+  });
+
+  // Escape key closes modal
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && resetModal.classList.contains('active')) {
+      resetModal.classList.remove('active');
+    }
+  });
+
+  /* ========================================
+     GOOGLE LOGIN
+     ======================================== */
+  var googleProvider = new firebase.auth.GoogleAuthProvider();
+
+  async function handleGoogleLogin() {
+    try {
+      var result = await auth.signInWithPopup(googleProvider);
+      var user = result.user;
+
+      // Check if user profile exists in Firestore
+      var doc = await db.collection('users').doc(user.uid).get();
+      if (!doc.exists) {
+        // First time Google login - create profile
+        await db.collection('users').doc(user.uid).set({
+          name: user.displayName || '',
+          email: user.email || '',
+          phone: user.phoneNumber || '',
+          role: 'user',
+          status: 'active',
+          grade: 'Basic',
+          points: 0,
+          profileImage: user.photoURL || '',
+          addresses: [],
+          createdAt: firebase.firestore.FieldValue.serverTimestamp(),
+          lastLoginAt: firebase.firestore.FieldValue.serverTimestamp()
+        });
+      } else {
+        // Update last login
+        await db.collection('users').doc(user.uid).update({
+          lastLoginAt: firebase.firestore.FieldValue.serverTimestamp()
+        });
+      }
+
+      // Redirect
+      var redirect = new URLSearchParams(window.location.search).get('redirect') || '../index.html';
+      window.location.href = redirect;
+    } catch (error) {
+      if (error.code === 'auth/popup-closed-by-user') return;
+      var msg = translateFirebaseError(error.code);
+      loginMessage.textContent = msg;
+      loginMessage.className = 'auth-message error';
+      loginMessage.style.display = 'block';
+    }
+  }
+
+  var googleLoginBtn = document.getElementById('googleLoginBtn');
+  var googleSignupBtn = document.getElementById('googleSignupBtn');
+
+  if (googleLoginBtn) googleLoginBtn.addEventListener('click', handleGoogleLogin);
+  if (googleSignupBtn) googleSignupBtn.addEventListener('click', handleGoogleLogin);
+
+})();
+</script>
+</body>
+</html>
